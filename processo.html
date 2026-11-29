@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Processo — ficha completa</title>
+<meta name="theme-color" content="#1F3B72">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-primary); font-size: 14px; line-height: 1.45; }
+  header { background: var(--accent-dark); color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header a.voltar { color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 20px; padding: 5px 12px; }
+  header .ht { font-size: 15px; font-weight: 700; }
+  header .hr { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 12px; opacity: .9; }
+  header #btn-auth { border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; border-radius: 20px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 24px 60px; }
+  .gate { max-width: 460px; margin: 80px auto; text-align: center; color: var(--text-secondary); }
+
+  .topo h1 { margin: 0; font-size: 24px; letter-spacing: -.3px; }
+  .topo .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .3px; padding: 3px 9px; border-radius: 10px; background: #fff; border: 1px solid var(--border); color: var(--text-secondary); }
+  .tag.p1 { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+  .tag.p2 { background: var(--warning-light); color: var(--warning); border-color: transparent; }
+  .tag.p3 { background: #F6F1DC; color: #7A5D00; border-color: transparent; }
+  .resumo { font-size: 16px; color: var(--text-primary); margin: 6px 0 0; }
+  .aviso { background: var(--warning-light); color: var(--warning); border-radius: 8px; padding: 8px 12px; font-weight: 700; margin-top: 10px; }
+
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  section h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent-dark); }
+  .kv { display: grid; grid-template-columns: 170px 1fr; gap: 7px 16px; }
+  .kv dt { color: var(--text-secondary); font-weight: 600; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .muted { color: var(--text-secondary); }
+  a { color: var(--accent); }
+
+  /* números do trilho */
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .num { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .num b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .num span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+
+  /* tempo por setor */
+  .setores { display: grid; grid-template-columns: minmax(220px, 1.4fr) 3fr 70px; gap: 6px 12px; align-items: center; margin-bottom: 6px; }
+  .setores .bar { height: 10px; background: var(--trilho); border-radius: 5px; overflow: hidden; }
+  .setores .bar i { display: block; height: 100%; background: var(--accent-mid); border-radius: 5px; }
+  .setores .d { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* trilho das fases */
+  .trilho { position: relative; margin-left: 10px; border-left: 2px solid var(--border); padding-left: 22px; }
+  .fase { position: relative; padding: 0 0 18px; }
+  .fase::before { content: ''; position: absolute; left: -29px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--accent-mid); }
+  .fase.tramite::before { background: var(--accent-mid); }
+  .fase.parecer::before { background: var(--success); border-color: var(--success); }
+  .fase .cab { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+  .fase .tipo { font-weight: 800; }
+  .fase .quando { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .fase .espera { font-size: 12px; font-weight: 700; color: var(--text-secondary); background: var(--bg); border-radius: 8px; padding: 1px 7px; }
+  .fase .espera.longa { color: var(--danger); background: var(--danger-light); }
+  .fase .para { margin-top: 2px; }
+  .fase .obs { margin-top: 4px; white-space: pre-wrap; }
+  .fase .anx { margin-top: 4px; font-size: 12.5px; color: var(--text-secondary); }
+
+  .ed { display: grid; grid-template-columns: 170px minmax(0, 420px); gap: 8px 16px; align-items: center; }
+  .inp { border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 13.5px; background: #fff; color: var(--text-primary); font-family: inherit; width: 100%; }
+  .btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 7px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .ev { padding: 8px 0; border-bottom: 1px solid #EDF1F6; }
+  .ev:last-child { border-bottom: 0; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(140%); background: #222; color: #fff; padding: 10px 18px; border-radius: 22px; font-size: 13px; font-weight: 600; transition: .25s; }
+  #toast.show { transform: translateX(-50%) translateY(0); } #toast.error { background: var(--danger); } #toast.ok { background: var(--success); }
+  @media (max-width: 700px) { .kv, .ed { grid-template-columns: 1fr; } .setores { grid-template-columns: 1fr 70px; } .setores .bar { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="voltar" href="processos.html">← Processos</a>
+  <div class="ht" id="h-titulo">Processo</div>
+  <div class="hr"><span id="u-email"></span><button id="btn-auth" onclick="handleAuth()">Conectar</button></div>
+</header>
+<div class="gate" id="gate"><p id="gate-msg">Conectando…</p></div>
+<main id="app" hidden></main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://bsgkloaziukpjjzxxeja.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzZ2tsb2F6aXVrcGpqenh4ZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxNTU4OTIsImV4cCI6MjA5OTczMTg5Mn0.Nbb_1X0soL35nFnbBMJO0lkyqlcfHq-o_AYD5hys90k';
+const STATUS = { recebido: 'Recebido', triado: 'Triado', aguardando: 'Aguardando terceiro', vistoria_agendada: 'Vistoria agendada', vistoriado: 'Vistoriado',
+  em_execucao: 'Em execução', executado: 'Executado', respondido: 'Respondido', encerrado: 'Encerrado', duplicado: 'Duplicado', encaminhado: 'Encaminhado' };
+const PRI = { 1: 'CRÍTICO', 2: 'ALTO', 3: 'MÉDIO', 4: 'BAIXO' };
+const CATS = ['Risco de queda / corte', 'Árvore caída', 'Poda', 'Corte (sem risco)', 'Doação de mudas', 'Doação de terra / material', 'Paisagismo / plantio',
+  'Roçada / limpeza', 'Parecer técnico (EIV)', 'Termo de compromisso (TCA)', 'Compensação / anuência IAT', 'Acesso à informação (LAI)', 'Apoio a outra secretaria',
+  'Fiscalização / denúncia', 'Ouvidoria', 'Administrativo / pagamento', 'Controle interno', 'Outros'];
+const EQUIPE = ['Deborah', 'Gian', 'Eduarda'];
+const AGUARDA = ['Defesa Civil', 'IAT', 'COCEL', 'Requerente', 'Outra secretaria', 'Fiscalização', 'Limpeza Urbana', 'Empresa terceirizada'];
+const FECHADOS = ['encerrado', 'duplicado', 'encaminhado'];
+const ID = new URLSearchParams(location.search).get('id');
+
+let sb = null, session = null, userEmail = null, P = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dt = d => { if (!d) return ''; const p = String(d).slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d; };
+function toast(m, t) { const e = $('toast'); e.textContent = m; e.className = t || ''; e.classList.add('show'); clearTimeout(e._h); e._h = setTimeout(() => e.classList.remove('show'), 3200); }
+function nomeCurto(n) { if (!n) return ''; const w = String(n).toLowerCase().split(/\s+/).filter(Boolean); const c = s => s.charAt(0).toUpperCase() + s.slice(1); return w.length > 1 ? c(w[0]) + ' ' + c(w[w.length - 1]) : c(w[0] || ''); }
+// "19/11/2026 11:32:47" → Date
+function dIPM(s) { const m = String(s || '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 12), +(m[5] || 0)) : null; }
+const DIA = 864e5;
+const fmtDias = n => n < 1 ? 'mesmo dia' : (Math.round(n) + (Math.round(n) === 1 ? ' dia' : ' dias'));
+
+function handleAuth() { if (!sb) return; if (session) { sb.auth.signOut(); return; } sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } }); }
+async function boot() {
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: 'implicit' } });
+  const { data: { session: s } } = await sb.auth.getSession();
+  if (s) { session = s; userEmail = s.user?.email || null; }
+  sb.auth.onAuthStateChange((ev, s2) => { if (s2) { session = s2; userEmail = s2.user?.email || null; } if (ev === 'SIGNED_IN') carregar(); });
+  $('btn-auth').textContent = session ? 'Sair' : 'Conectar'; $('u-email').textContent = userEmail || '';
+  if (!session) { $('gate-msg').innerHTML = 'Conecte-se com a conta Google autorizada.'; return; }
+  carregar();
+}
+async function sbFetch(path, opts = {}) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { method: opts.method || 'GET', body: opts.body,
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json', Prefer: opts.prefer || 'return=representation' } });
+  if (!r.ok) { const t = await r.text().catch(() => ''); let m = t; try { m = JSON.parse(t).message || t; } catch (e) {} throw new Error(m || 'HTTP ' + r.status); }
+  const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+}
+
+let EV = [], OS = [], FICHAS = [];
+async function carregar() {
+  if (!ID) { $('gate-msg').textContent = 'Processo não informado.'; return; }
+  try {
+    const r = await sbFetch('processos?select=*&id=eq.' + encodeURIComponent(ID));
+    if (!r || !r.length) { $('gate-msg').textContent = 'Processo não encontrado ou sem permissão para vê-lo.'; return; }
+    P = r[0];
+    [EV, OS, FICHAS] = await Promise.all([
+      sbFetch('processo_eventos?select=*&processo_id=eq.' + ID + '&order=criado_em.desc').catch(() => []),
+      sbFetch('os_solicitacoes?select=status,tipo_servico,trabalho,executado,data_execucao,criado_em&processo_id=eq.' + ID).catch(() => []),
+      sbFetch('arvores_risco?select=tipo_ficha,especie,criado_em,avaliador&or=(processo_id.eq.' + ID + ',n_processo.eq.' + encodeURIComponent(P.protocolo) + ')').catch(() => [])
+    ]);
+    document.title = 'Processo ' + P.protocolo;
+    $('h-titulo').textContent = 'Processo ' + P.protocolo;
+    $('gate').hidden = true; $('app').hidden = false;
+    render();
+  } catch (e) { $('gate-msg').textContent = 'Erro: ' + e.message; }
+}
+
+function kv(pares) {
+  const l = pares.filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length));
+  return l.length ? '<dl class="kv">' + l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${Array.isArray(v) ? v.map(esc).join('<br>') : (v && v.html ? v.html : esc(v))}</dd>`).join('') + '</dl>' : '<div class="muted">—</div>';
+}
+
+/* trilho do IPM: fases, esperas e tempo por setor */
+function trilho(p) {
+  const movs = (p.ipm_movs || []).map(m => ({ ...m, quando: dIPM(m.d) })).filter(m => m.quando).sort((a, b) => a.quando - b.quando);
+  if (!movs.length) return { html: '<div class="muted">Sem linha do tempo do IPM para este processo (ele não estava em nenhuma extração importada).</div>', resumo: '' };
+  const aberto = !/encerrad|arquivad|cancelad/i.test(p.situacao_ipm || '');
+  const fim = aberto ? new Date() : movs[movs.length - 1].quando;
+  // setor = centro de custo de destino do último trâmite
+  const setores = {}; let setorAtual = null, desde = movs[0].quando;
+  const passa = (ate) => { if (setorAtual) setores[setorAtual] = (setores[setorAtual] || 0) + (ate - desde) / DIA; };
+  movs.forEach(m => { if (m.para) { const novo = m.para.split(' · ')[0]; if (novo !== setorAtual) { passa(m.quando); setorAtual = novo; desde = m.quando; } } });
+  passa(fim);
+  const total = (fim - movs[0].quando) / DIA;
+  const tramites = movs.filter(m => /tr[aâ]mite/i.test(m.t)).length;
+  const maxSet = Math.max(1, ...Object.values(setores));
+  const nums = `<div class="nums">
+      <div class="num"><b>${fmtDias(total)}</b><span>${aberto ? 'aberto até hoje' : 'do início ao fim'}</span></div>
+      <div class="num"><b>${movs.length}</b><span>movimentações</span></div>
+      <div class="num"><b>${tramites}</b><span>trâmites</span></div>
+      <div class="num"><b>${Object.keys(setores).length}</b><span>setores por onde passou</span></div>
+    </div>`;
+  const tempo = Object.keys(setores).length ? '<h2 style="margin-top:4px">Tempo em cada setor</h2>' + Object.entries(setores).sort((a, b) => b[1] - a[1]).map(([s, d]) =>
+    `<div class="setores"><div>${esc(s)}</div><div class="bar"><i style="width:${Math.max(2, d / maxSet * 100)}%"></i></div><div class="d">${Math.round(d)} d</div></div>`).join('') : '';
+  let anterior = null;
+  const fases = movs.map((m, i) => {
+    const espera = anterior ? (m.quando - anterior) / DIA : 0; anterior = m.quando;
+    const cls = /tr[aâ]mite/i.test(m.t) ? 'tramite' : /parecer/i.test(m.t) ? 'parecer' : '';
+    return `<div class="fase ${cls}">
+      <div class="cab"><span class="tipo">${i + 1}. ${esc(m.t)}</span><span class="quando">${esc(m.d)}</span>
+        ${i ? `<span class="espera ${espera > 15 ? 'longa' : ''}">${m.d.slice(0, 10) === movs[i - 1].d.slice(0, 10) ? 'no mesmo dia' : espera < 1 ? '+' + Math.max(1, Math.round(espera * 24)) + ' h' : '+' + fmtDias(espera)}</span>` : ''}</div>
+      ${m.u ? `<div class="muted">por ${esc(nomeCurto(m.u))}</div>` : ''}
+      ${m.para ? `<div class="para">→ ${esc(m.para)}</div>` : ''}
+      ${m.o ? `<div class="obs">${esc(m.o)}</div>` : ''}
+      ${m.a && m.a.length ? `<div class="anx">📎 ${m.a.map(esc).join(' · ')}</div>` : ''}
+    </div>`;
+  }).join('');
+  return { html: nums + tempo + '<h2 style="margin-top:18px">Fases, na ordem</h2><div class="trilho">' + fases + '</div>' };
+}
+
+function sel(id, lista, atual) {
+  return `<select class="inp" id="${id}"><option value="">—</option>${lista.map(v => `<option value="${esc(v)}"${String(v) === String(atual) ? ' selected' : ''}>${esc(typeof v === 'number' ? PRI[v] : v)}</option>`).join('')}${atual && !lista.map(String).includes(String(atual)) ? `<option selected>${esc(atual)}</option>` : ''}</select>`;
+}
+
+function render() {
+  const p = P, t = trilho(p), dias = p.data_abertura ? Math.floor((Date.now() - new Date(p.data_abertura)) / DIA) : null;
+  const avisos = [];
+  if (p.laudo_dc_autoriza) avisos.push('Defesa Civil autorizou o corte' + (p.laudo_dc_data ? ' em ' + dt(p.laudo_dc_data) : ''));
+  if (p.prazo_legal && p.prazo_legal < hoje() && !FECHADOS.includes(p.status_interno)) avisos.push('Prazo legal vencido em ' + dt(p.prazo_legal));
+  if (p.status_interno === 'encerrado' && !p.encerrado_ipm) avisos.push('Encerrado aqui, mas falta encerrar no IPM');
+  if (p.restrito) avisos.push('Processo restrito: só administradores veem');
+  const mapa = p.lat ? `https://www.google.com/maps?q=${p.lat},${p.lng}` : (p.endereco ? `https://www.google.com/maps/search/${encodeURIComponent(p.endereco + ' ' + (p.bairro || '') + ' Campo Largo PR')}` : null);
+
+  $('app').innerHTML = `
+  <div class="topo">
+    <h1>Processo ${esc(p.protocolo)}</h1>
+    <div class="tags">
+      <span class="tag p${p.prioridade || ''}">${PRI[p.prioridade] || 'sem prioridade'}</span>
+      <span class="tag">${esc(STATUS[p.status_interno] || p.status_interno)}</span>
+      ${p.categoria ? `<span class="tag">${esc(p.categoria)}</span>` : ''}
+      ${p.situacao_ipm ? `<span class="tag">IPM: ${esc(p.situacao_ipm)}</span>` : ''}
+      ${dias != null ? `<span class="tag">aberto há ${dias} dias</span>` : ''}
+    </div>
+    <p class="resumo">${esc(p.resumo || p.pedido || p.subassunto || '')}</p>
+    ${avisos.map(a => `<div class="aviso">${esc(a)}</div>`).join('')}
+  </div>
+
+  <section>
+    <h2>Trilho do processo no IPM</h2>
+    ${t.html}
+  </section>
+
+  <section>
+    <h2>Demanda</h2>
+    ${kv([['Pedido', p.pedido], ['Requerente', p.requerente_nome], ['Origem', [p.origem, p.vereador, p.documento_origem].filter(Boolean).join(' · ')],
+      ['Subassunto', [p.subassunto_cod, p.subassunto].filter(Boolean).join(' · ')], ['Roteiro no IPM', p.roteiro_ipm], ['Serviço de origem', p.servico_origem],
+      ['Endereço', p.endereco || p.bairro ? { html: esc([p.endereco, p.bairro, p.ponto_ref].filter(Boolean).join(' · ')) + (mapa ? ` · <a href="${mapa}" target="_blank" rel="noopener">ver no mapa</a>` : '') } : null],
+      ['Área', p.area], ['Alvos', p.alvos], ['Rede elétrica', p.rede_eletrica], ['Árvores', p.qtd_arvores], ['Espécies', p.especies], ['Cód. verificador', p.cod_verificador]])}
+  </section>
+
+  <section>
+    <h2>Andamento interno</h2>
+    ${kv([['Responsável', p.responsavel], ['Competência', p.competencia], ['Motivo da prioridade', p.prioridade_motivo],
+      ['Aguardando', p.aguardando ? `${p.aguardando} desde ${dt(p.aguardando_desde)}` : null], ['Prazo legal', dt(p.prazo_legal)], ['Prazo interno', dt(p.prazo_interno)],
+      ['Vistoria', p.vistoria_agendada ? dt(p.vistoria_agendada) + (p.vistoria_tecnico ? ' · ' + p.vistoria_tecnico : '') : null],
+      ['Laudo da Defesa Civil', [p.laudo_dc_nivel, p.laudo_dc_autoriza ? 'autoriza corte' : null, dt(p.laudo_dc_data)].filter(Boolean).join(' · ')],
+      ['Conclusão', p.conclusao], ['Execução', [p.execucao_tipo, p.execucao_ref, dt(p.executado_em)].filter(Boolean).join(' · ')],
+      ['Resposta', [p.resposta_tipo, dt(p.resposta_data), p.resposta_texto].filter(Boolean).join(' · ')],
+      ['Encerramento', [p.motivo_encerramento, p.encerrado_ipm ? 'encerrado no IPM ' + dt(p.encerrado_ipm_em) : null].filter(Boolean).join(' · ')],
+      ['Duplicado de', p.principal_protocolo], ['Relacionados', p.relacionados], ['Observações', p.obs],
+      ['Fichas de risco', FICHAS.map(f => `${f.tipo_ficha === 'campo' ? 'Ficha de campo' : 'Seitz'} · ${f.especie || ''} · ${dt(f.criado_em)}`)],
+      ['Pedidos de OS', OS.map(o => `${o.tipo_servico || ''} · ${o.executado ? 'executado ' + dt(o.data_execucao) : o.status} · ${dt(o.criado_em)}${o.trabalho ? ' · ' + o.trabalho : ''}`)]])}
+  </section>
+
+  <section>
+    <h2>Ajustar</h2>
+    <div class="ed">
+      <span class="muted">Prioridade</span>${sel('e-pri', [1, 2, 3, 4], p.prioridade)}
+      <span class="muted">Motivo</span><input class="inp" id="e-mot" value="${esc(p.prioridade_motivo || '')}">
+      <span class="muted">Responsável</span>${sel('e-resp', EQUIPE, p.responsavel)}
+      <span class="muted">Categoria</span>${sel('e-cat', CATS, p.categoria)}
+      <span class="muted">Aguardando</span>${sel('e-agu', AGUARDA, p.aguardando)}
+      <span class="muted">Anotação</span><input class="inp" id="e-nota" placeholder="vai para a linha do tempo interna">
+      <span></span><div><button class="btn" onclick="salvar()">Salvar</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Linha do tempo interna</h2>
+    ${EV.length ? EV.map(e => `<div class="ev"><b>${esc(new Date(e.criado_em).toLocaleString('pt-BR').slice(0, 17))}</b> · <span class="muted">${esc((e.criado_por || '').split('@')[0])}</span><br>
+      ${e.de_status !== e.para_status && e.para_status ? esc((STATUS[e.de_status] || e.de_status || '—') + ' → ' + (STATUS[e.para_status] || e.para_status)) + ' · ' : ''}${esc(e.texto || e.tipo)}</div>`).join('') : '<div class="muted">Nenhum evento.</div>'}
+  </section>`;
+}
+
+async function salvar() {
+  const p = P;
+  const pri = parseInt($('e-pri').value, 10) || null, mot = $('e-mot').value.trim() || null, resp = $('e-resp').value || null,
+        cat = $('e-cat').value || null, agu = $('e-agu').value || null, nota = $('e-nota').value.trim();
+  const patch = {}, mud = [];
+  if (pri !== p.prioridade) { patch.prioridade = pri; mud.push('prioridade ' + (PRI[p.prioridade] || '—') + ' → ' + (PRI[pri] || '—')); }
+  if (mot !== (p.prioridade_motivo || null)) patch.prioridade_motivo = mot;
+  if (resp !== (p.responsavel || null)) { patch.responsavel = resp; mud.push('responsável → ' + (resp || '—')); }
+  if (cat !== (p.categoria || null)) { patch.categoria = cat; mud.push('categoria → ' + (cat || '—')); }
+  if (agu !== (p.aguardando || null)) {
+    patch.aguardando = agu;
+    if (agu) { patch.aguardando_desde = hoje(); if (!FECHADOS.includes(p.status_interno)) patch.status_interno = 'aguardando'; mud.push('aguardando ' + agu); }
+    else { patch.aguardando_desde = null; if (p.status_interno === 'aguardando') patch.status_interno = p.conclusao ? 'vistoriado' : 'triado'; mud.push('retomado'); }
+  }
+  if (pri === 1 && !(mot || p.prioridade_motivo)) return toast('Diga o motivo da prioridade CRÍTICA.', 'error');
+  if (p.status_interno === 'recebido' && (cat || p.categoria) && (resp || p.responsavel) && !patch.status_interno) patch.status_interno = 'triado';
+  if (!Object.keys(patch).length && !nota) return toast('Nada mudou.');
+  try {
+    if (Object.keys(patch).length) {
+      patch.atualizado_em = new Date().toISOString(); patch.atualizado_por = userEmail;
+      await sbFetch('processos?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify(patch), prefer: 'return=minimal' });
+    }
+    const ev = { id: crypto.randomUUID(), processo_id: p.id, protocolo: p.protocolo, tipo: nota && !mud.length ? 'nota' : 'triagem',
+      de_status: p.status_interno, para_status: patch.status_interno || p.status_interno, texto: [mud.join(' · '), nota].filter(Boolean).join(' — '), criado_por: userEmail };
+    await sbFetch('processo_eventos', { method: 'POST', body: JSON.stringify(ev), prefer: 'return=minimal' });
+    Object.assign(p, patch); EV.unshift({ ...ev, criado_em: new Date().toISOString() });
+    toast('Salvo.', 'ok'); render();
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+boot();
+</script>
+</body>
+</html>

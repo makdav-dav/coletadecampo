@@ -6,7 +6,7 @@
    direto, sem cache.
    Suba a versão do cache (v1 → v2 …) quando quiser forçar limpeza.
    ================================================================ */
-const CACHE = 'coleta-campo-v7';
+const CACHE = 'coleta-campo-v8';
 
 const ASSETS = [
   './',
@@ -14,6 +14,7 @@ const ASSETS = [
   './painel.html',
   './horto-painel.html',
   './processos.html',
+  './processo.html',
   './manifest.webmanifest',
   './logo.png',
   './icon-maskable.svg',

@@ -554,15 +554,26 @@ function procDataIPM(s, comHora) {
 }
 function procSemCodigo(s) { return String(s || '').replace(/^\s*\d+\s*-\s*/, '').trim(); }
 
+// número e ano: extração da caixa ("Número" + "Ano") ou extração geral ("Número/Ano" = "129/2026")
+function procNumAno(g, c) {
+  if (g['Número'] && g['Ano']) return [parseInt(g['Número'], 10), parseInt(g['Ano'], 10)];
+  const m = String(g['Número/Ano'] || c['Número/Ano'] || '').match(/(\d+)\s*\/\s*(\d{4})/);
+  return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : [NaN, NaN];
+}
 function procLinhaIPM(d) {
   const g = d.grade || {}, c = d.campos || {}, movs = d.movs || [];
-  const protocolo = `${parseInt(g['Número'], 10)}/${g['Ano']}`;
+  const [numero, ano] = procNumAno(g, c);
+  const protocolo = `${numero}/${ano}`;
   const sub = String(c['Subassunto'] || g['Subassunto'] || '');
   const ab = movs.find(m => m.campos && m.campos['Observação de Abertura']);
+  const primeiro = movs[0] && movs[0].campos ? movs[0].campos['Data do Movimento'] : null;
   return {
-    protocolo, numero: parseInt(g['Número'], 10), ano: parseInt(g['Ano'], 10),
+    protocolo, numero, ano,
     cod_verificador: c['Cód. Verificador'] || null,
-    data_abertura: procDataIPM(g['Abertura'], true),
+    data_abertura: procDataIPM(/\d{2}:\d{2}/.test(g['Abertura'] || '') ? g['Abertura'] : (primeiro || g['Abertura']), true),
+    ultimo_tramite_ipm: procDataIPM(g['Último Trâmite'], true),
+    roteiro_ipm: c['Roteiro / Versão'] || null,
+    servico_origem: c['Serviço Origem'] || null,
     previsao_ipm: procDataIPM(c['Previsão']),
     assunto: procSemCodigo(c['Assunto'] || g['Assunto']) || null,
     subassunto_cod: (sub.match(/^\s*(\d+)\s*-/) || [])[1] || null,
@@ -572,7 +583,7 @@ function procLinhaIPM(d) {
     cc_atual_ipm: g['Centro de Custo Atual'] || null,
     usuario_atual_ipm: g['Usuário Atual'] || null,
     na_caixa_ipm: true, ultima_sinc_ipm: agora(),
-    pedido: ab ? ab.campos['Observação de Abertura'] : null,
+    pedido: ab ? ab.campos['Observação de Abertura'] : (g['Observação de Abertura (grade)'] || null),
     requerente_nome: procSemCodigo(c['Requerente'] || g['Requerente']) || null,
     ipm_anexos: movs.reduce((a, m) => a + (m.anexos || []).length, 0),
     ipm_movs: movs.map(m => {
@@ -598,12 +609,16 @@ async function procImportar(input) {
   if (!Array.isArray(dados) || !dados.length || !dados[0].grade) return showToast('Não parece o catalogo_completo_*.json da extração.', 'error');
   out.innerHTML = '<div class="empty">Importando…</div>';
   try {
-    const linhas = dados.filter(d => d.ok !== false && d.grade && d.grade['Número']).map(procLinhaIPM);
+    const linhas = dados.filter(d => d.ok !== false && d.grade).map(procLinhaIPM).filter(l => l.numero && l.ano);
     const antes = (await sbSelect('processos', 'select=id,protocolo,situacao_ipm,fluxo_ipm,usuario_atual_ipm,na_caixa_ipm,status_interno,encerrado_ipm&limit=5000')) || [];
     const mapa = Object.fromEntries(antes.map(r => [r.protocolo, r]));
     // dono da caixa importada = usuário atual mais comum
     const cont = {}; linhas.forEach(l => { if (l.usuario_atual_ipm) cont[l.usuario_atual_ipm] = (cont[l.usuario_atual_ipm] || 0) + 1; });
-    const dono = Object.entries(cont).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+    // "saiu da caixa" só faz sentido quando o arquivo é a caixa de UMA pessoa (só abertos, quase todos com ela);
+    // numa extração geral (várias pessoas, encerrados juntos) não se marca nada
+    const topo = Object.entries(cont).sort((a, b) => b[1] - a[1])[0];
+    const umaCaixa = topo && topo[1] >= linhas.length * 0.9 && !linhas.some(l => /encerrad|arquivad|cancelad/i.test(l.situacao_ipm || ''));
+    const dono = umaCaixa ? topo[0] : null;
 
     const gravados = [];
     for (let i = 0; i < linhas.length; i += 40) {
@@ -635,7 +650,7 @@ async function procImportar(input) {
     }
     for (let i = 0; i < eventos.length; i += 100) await sbFetch('processo_eventos', { method: 'POST', body: JSON.stringify(eventos.slice(i, i + 100)) });
     const lista = (t, arr) => arr.length ? `<div class="card"><div class="action-title">${t} (${arr.length})</div><div class="page-sub" style="margin:6px 0 0">${arr.map(procEsc).join(' · ')}</div></div>` : '';
-    out.innerHTML = `<div class="calc-box">Importados <b>${linhas.length}</b> processos da caixa de ${procEsc(dono || '?')}.</div>` +
+    out.innerHTML = `<div class="calc-box">Importados <b>${linhas.length}</b> processos ${dono ? 'da caixa de ' + procEsc(dono) : '(extração geral, várias caixas)'}. Onde o IPM diz encerrado, o status interno acompanhou.</div>` +
       lista('Novos (vão para triagem)', novos) + lista('Mudaram no IPM', mudou) +
       lista('Saíram da caixa (tramitados ou encerrados)', saiu) + lista('⚠️ Encerrados no app, mas ainda abertos no IPM', conflito);
     await atualizarProcOnline();
