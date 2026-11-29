@@ -32,6 +32,14 @@ create table if not exists public.arvores_risco (
 
 create index if not exists idx_risco_criado on public.arvores_risco(criado_em desc);
 
+-- Ficha de Avaliação de Campo (modelo em papel da Divisão do Horto), na mesma tabela:
+--   tipo_ficha 'seitz' (avaliação 0–3) | 'campo' (ficha de campo)
+--   ficha = { mecanica:{partes:[...],texto}, biologica:{partes:[...],texto}, ambiente }
+alter table public.arvores_risco add column if not exists tipo_ficha text default 'seitz';
+alter table public.arvores_risco add column if not exists nome_cientifico text;
+alter table public.arvores_risco add column if not exists cap numeric;      -- metros (circunferência à altura do peito)
+alter table public.arvores_risco add column if not exists ficha jsonb;
+
 -- RLS: mesmas regras dos outros módulos
 --   select: autorizado · insert: coletor+ ·
 --   update/delete: editor/admin OU coletor no próprio registro

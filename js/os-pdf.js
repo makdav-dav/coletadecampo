@@ -10,8 +10,13 @@
 const OS_DOC = {
   contrato: 'CONTRATO n° 134/2026',
   empresa: 'Ecosystem Serviços Urbanos Ltda.',
-  diretora: 'Deborah N. S. de Araujo Macarini',
-  cargo: ['Diretora do Departamento de Produção Vegetal e Arborização', 'Secretaria Municipal de Meio Ambiente'],
+  // assinantes, na ordem do modelo (os_config do emitir-os: OS_RESPONSAVEL1/2)
+  assinantes: [
+    ['Eduarda V. M. B. Gonçalves', 'Divisão do Horto Municipal'],
+    ['Deborah N. S. de Araujo Macarini', 'Departamento de Produção Vegetal e Arborização']
+  ],
+  verde: [27, 94, 32],          // #1B5E20 — cabeçalho das tabelas do modelo (Poda/Corte)
+  verdeClaro: [232, 245, 233],  // #E8F5E9 — fundo das linhas do modelo
   rodape: ['Av. Padre Natal Pigato, 989 · CEP 83601-630 · Campo Largo – Paraná · Tel. (41) 291-5000 · Fax (41) 3291-5195', 'www.campolargo.pr.gov.br']
 };
 
@@ -85,19 +90,24 @@ async function gerarPdfOS(r, fotos) {
     doc.text(txt, ML, y + lh * 0.75, { maxWidth: CW, align: 'justify', lineHeightFactor: 1.4 });
     y += linhas.length * lh + 3;
   };
-  const tabela = (titulo, linhas) => {
-    garante(22);   // título nunca fica sozinho no pé da página
-    centro(titulo.toUpperCase(), 11, true, 1.5);
+  /* Tabela no padrão da OS normal: título do tipo à esquerda, cabeçalho
+     verde com texto branco, linhas em verde-claro, colunas lado a lado. */
+  const tabela = (titulo, cab, linhas, larguras) => {
+    garante(26);   // título nunca fica sozinho no pé da página
+    fonte(10, true); doc.setTextColor(...OS_DOC.verde);
+    doc.text(titulo.toUpperCase(), ML, y + 4); doc.setTextColor(0); y += 7;
+    const columnStyles = {};
+    larguras.forEach((f, i) => { columnStyles[i] = { cellWidth: CW * f }; });
     doc.autoTable({
-      startY: y, theme: 'grid', body: linhas,
+      startY: y, theme: 'grid', head: [cab], body: linhas,
       margin: { left: ML, right: MR, top: TOPO, bottom: BASE },
-      styles: { font: 'helvetica', fontSize: 10, textColor: 0, lineColor: 0, lineWidth: 0.25, cellPadding: 1.8, valign: 'top' },
-      columnStyles: { 0: { fontStyle: 'bold', cellWidth: CW * 0.34 } },
-      rowPageBreak: 'avoid'
+      styles: { font: 'helvetica', fontSize: 8.5, textColor: 0, lineColor: 0, lineWidth: 0.25, cellPadding: 1.6, valign: 'top', fillColor: OS_DOC.verdeClaro },
+      headStyles: { fillColor: OS_DOC.verde, textColor: 255, fontStyle: 'bold', valign: 'middle', halign: 'center' },
+      columnStyles, rowPageBreak: 'avoid'
     });
-    y = doc.lastAutoTable.finalY + 5;
+    y = doc.lastAutoTable.finalY + 6;
   };
-  const sn = v => v ? 'SIM' : 'Não';
+  const sn = v => v ? 'SIM' : 'não';
 
   // ── cabeçalho
   centro('SECRETARIA MUNICIPAL DE MEIO AMBIENTE', 14, true);
@@ -107,39 +117,37 @@ async function gerarPdfOS(r, fotos) {
   centro(OS_DOC.contrato, 11, false);
   centro('ORDEM DE SERVIÇO EMERGENCIAL ' + (numOS(r) || '(nº a definir)'), 11, true);
   centro('À ' + OS_DOC.empresa, 11, false, 5);
-  paragrafo('O Município de Campo Largo, através da Secretaria Municipal de Meio Ambiente de Campo Largo (SMMA-CL), por meio do Departamento de Produção Vegetal e Arborização, manifesta-se através da presente ORDEM DE SERVIÇO EMERGENCIAL, solicitando o atendimento imediato da ocorrência descrita abaixo, fora do horário comercial, para desobstrução da via e garantia da segurança da população.');
-  paragrafo('A empresa deverá informar quanto ao cumprimento da presente Ordem de Serviço para a fiscalização do serviço realizado, com o consequente atestado pelo(a) fiscal de contrato. Conforme especificado abaixo:');
+  paragrafo('O Município de Campo Largo, através da Secretaria Municipal de Meio Ambiente de Campo Largo (SMMA-CL), por meio da Divisão do Horto Municipal, vinculada ao Departamento de Produção Vegetal e Arborização, através da presente ORDEM DE SERVIÇO EMERGENCIAL, orienta que os serviços de "Corte, Poda e Desobstrução de Via" deverão ser realizados em caráter de URGÊNCIA, com atendimento imediato, inclusive fora do horário comercial, para garantia da segurança da população.');
+  paragrafo('Após o atendimento, a empresa deverá informar quanto ao cumprimento da presente Ordem de Serviço para a fiscalização do serviço realizado, com o consequente atestado pelo(a) fiscal de contrato. Conforme especificado abaixo, FAVOR REPASSAR A DATA E A HORA EM QUE A OCORRÊNCIA FOI ATENDIDA E RETORNAR DADOS A ESTA DIVISÃO:');
 
-  // ── seções
-  let coord = '—';
+  // ── ocorrência: mesmas colunas da OS normal, adaptadas à emergência
+  let coord = '';
   if (r.lat != null && r.lng != null) {
     const u = utmOS(+r.lat, +r.lng);
-    coord = `Long.: ${u.x}\nLat.: ${u.y}\n(UTM ${u.zona}S · ${(+r.lat).toFixed(6)}, ${(+r.lng).toFixed(6)})`;
+    coord = `UTM ${u.zona}S\nE ${u.x}\nN ${u.y}\n(${(+r.lat).toFixed(6)}, ${(+r.lng).toFixed(6)})`;
   }
   const situacao = [...(r.situacao || [])];
-  if (r.risco_rede) situacao.push('Rede elétrica envolvida');
+  const riscos = [];
+  if (r.risco_rede) riscos.push('REDE ELÉTRICA ENVOLVIDA');
+  if (r.risco_vitimas) riscos.push('possíveis vítimas');
+  if (r.risco_transito) riscos.push('trânsito afetado');
+  const trabalho = [r.descricao || '—'];
+  if (situacao.length) trabalho.push('Situação: ' + situacao.join('; '));
+  if (riscos.length) trabalho.push('Riscos: ' + riscos.join('; '));
+  const acion = fmtDataHoraCurta(r.aberto_em) + (r.quem_acionou ? '\nAcionado por: ' + r.quem_acionou : '');
 
-  tabela('Acionamento', [
-    ['DATA/HORA DO ACIONAMENTO', fmtDataHoraCurta(r.aberto_em)],
-    ['QUEM ACIONOU', r.quem_acionou || '—']
-  ]);
-  tabela('Ocorrência', [
-    ['LOCAL', r.endereco || '—'],
-    ['COORDENADAS (UTM)', coord],
-    ['DESCRIÇÃO', r.descricao || '—'],
-    ['SITUAÇÃO', situacao.length ? situacao.join('; ') : '—'],
-    ['RISCO', `Vítimas: ${sn(r.risco_vitimas)}  ·  Trânsito: ${sn(r.risco_transito)}  ·  Fios energizados: ${sn(r.risco_rede)}`]
-  ]);
+  tabela('Emergência', ['Nº da OS', 'Acionamento', 'Endereço', 'Ponto de Referência / Coordenadas', 'Trabalho a ser realizado', 'Data de Execução'],
+    [[numOS(r) || '—', acion, r.endereco || '—', coord || '—', trabalho.join('\n'),
+      r.concluido_em ? fmtDataHoraCurta(r.concluido_em) : '___/___/___\n\n___:___ h']],
+    [0.10, 0.15, 0.19, 0.17, 0.25, 0.14]);
   if (r.risco_rede) { y -= 2; paragrafo('ATENÇÃO: com rede elétrica envolvida a equipe NÃO deve atuar antes do desligamento pela concessionária (Copel).'); }
-  tabela('Atendimento', [
-    ['EQUIPE / RESPONSÁVEL', r.equipe_responsavel || '—'],
-    ['EQUIPAMENTOS', r.equipamentos || '—'],
-    ['HORA DE CONCLUSÃO', r.concluido_em ? fmtDataHoraCurta(r.concluido_em) : '—']
-  ]);
-  tabela('Execução', [
-    ['SERVIÇO REALIZADO', r.obs_conclusao || '—'],
-    ['PENDÊNCIAS', r.pendencias || '—']
-  ]);
+
+  // ── retorno da execução (só depois da baixa)
+  if (r.status === 'concluida' || r.obs_conclusao || r.pendencias || r.equipe_responsavel || r.equipamentos) {
+    tabela('Retorno da execução', ['Equipe / Responsável', 'Equipamentos', 'Serviço realizado', 'Pendências'],
+      [[r.equipe_responsavel || '—', r.equipamentos || '—', r.obs_conclusao || '—', r.pendencias || '—']],
+      [0.22, 0.22, 0.32, 0.24]);
+  }
 
   // ── fotos (3 por linha, sem distorcer)
   const gap = 4, cw = (CW - 2 * gap) / 3, ch = cw * 0.75;
@@ -159,17 +167,18 @@ async function gerarPdfOS(r, fotos) {
     y += ch + 6;
   }
 
-  // ── local/data e assinaturas
-  garante(48);
-  const d = r.concluido_em ? new Date(r.concluido_em) : new Date(r.aberto_em || Date.now());
-  centro(`Campo Largo, ${String(d.getDate()).padStart(2, '0')} de ${MESES_OS[d.getMonth()]} de ${d.getFullYear()}`, 11, false, 16);
-  const colW = CW / 2 - 6;
-  [[ML, [r.equipe_responsavel || 'Responsável da equipe', OS_DOC.empresa]],
-   [ML + CW / 2 + 6, [OS_DOC.diretora, ...OS_DOC.cargo]]].forEach(([x, linhas]) => {
-    doc.setLineWidth(0.3); doc.line(x, y, x + colW, y);
-    fonte(10, false);
-    let yy = y + 4.5;
-    linhas.forEach(t => doc.splitTextToSize(t, colW).forEach(l => { doc.text(l, x + colW / 2, yy, { align: 'center' }); yy += 4.3; }));
+  // ── local/data e assinaturas (como no modelo: dois assinantes da Prefeitura, um embaixo do outro)
+  garante(58);
+  const d = new Date(r.aberto_em || Date.now());
+  fonte(11, false);
+  doc.text(`Campo Largo, ${d.getDate()} de ${MESES_OS[d.getMonth()]} de ${d.getFullYear()}.`, ML, y + 4);
+  y += 16;
+  const linW = 70;
+  OS_DOC.assinantes.forEach(([nome, cargo]) => {
+    doc.setLineWidth(0.3); doc.line(W / 2 - linW / 2, y, W / 2 + linW / 2, y);
+    fonte(10, false); doc.text(nome, W / 2, y + 4.5, { align: 'center' });
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.text(cargo, W / 2, y + 8.8, { align: 'center' });
+    y += 20;
   });
 
   // ── faixa timbrada e rodapé em todas as páginas

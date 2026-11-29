@@ -616,7 +616,8 @@
   <h2>Risco de árvores</h2>
   <div class="page-sub">Avaliação de risco de queda por análise visual (método de Seitz, 2005).</div>
   <div class="btn-row">
-    <button class="btn btn-primary" onclick="novaAvaliacaoRisco()">+ Nova avaliação</button>
+    <button class="btn btn-primary" onclick="novaAvaliacaoRisco()">+ Nova avaliação (Seitz)</button>
+    <button class="btn btn-primary" onclick="novaFichaCampo()">+ Ficha de Avaliação de Campo</button>
   </div>
   <input type="text" id="risco-busca" placeholder="🔍 buscar por espécie, endereço ou processo" oninput="renderRiscoLista()" style="margin-top:12px">
   <div id="risco-lista" style="margin-top:12px"></div>
@@ -713,6 +714,70 @@
 
   <div class="btn-row">
     <button class="btn btn-primary" onclick="salvarAvaliacaoRisco()">Salvar avaliação</button>
+    <button class="btn" onclick="abrirRisco()">Cancelar</button>
+  </div>
+</section>
+
+<!-- ============ RISCO DE ÁRVORES: FICHA DE AVALIAÇÃO DE CAMPO ============ -->
+<section class="page" id="page-fc-form">
+  <div class="sticky-lev">
+    <div>
+      <div class="sl-rua">Ficha de Avaliação de Campo</div>
+      <div class="sl-sub">Divisão do Horto Municipal</div>
+    </div>
+  </div>
+
+  <!-- Identificação -->
+  <div class="card">
+    <div class="action-title" style="margin-bottom:8px">Identificação</div>
+    <label>Id</label>
+    <div class="rk-ro" id="fc-id">gerado ao salvar</div>
+    <label>Nº do processo</label><input type="text" id="fc-proc" placeholder="Opcional">
+    <label>Nome popular</label>
+    <input type="text" id="fc-esp" list="fc-esp-list" placeholder="Ex.: Ficus" oninput="fcSugerirCientifico()">
+    <datalist id="fc-esp-list"></datalist>
+    <label>Nome científico</label><input type="text" id="fc-cient" placeholder="Ex.: Ficus benjamina">
+    <div class="row" style="display:flex; gap:10px">
+      <div style="flex:1"><label>CAP (m)</label><input type="number" id="fc-cap" inputmode="decimal" step="0.01" placeholder="0,00"></div>
+      <div style="flex:1"><label>H (m)</label><input type="number" id="fc-altura" inputmode="decimal" step="0.1" placeholder="0,0"></div>
+    </div>
+    <label>Técnico avaliador</label>
+    <div class="rk-ro" id="fc-avaliador">—</div>
+    <label>Endereço</label><input type="text" id="fc-end" placeholder="Rua, nº, bairro">
+    <div class="gps-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s6-5.1 6-10a6 6 0 1 0-12 0c0 4.9 6 10 6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+      <div class="gps-txt">
+        <div id="fc-gps-status">GPS não capturado</div>
+        <div class="gps-coord" id="fc-gps-coord"></div>
+      </div>
+      <button class="btn btn-sm" style="width:auto" onclick="confirmarLocalGPS('fc')">🗺️ Mapa</button>
+      <button class="btn btn-sm" style="width:auto" onclick="capturarGPS('fc')">Capturar</button>
+    </div>
+  </div>
+
+  <!-- Fotos -->
+  <div class="card">
+    <label>Fotos da árvore</label>
+    <div class="foto-strip" id="fc-fotos">
+      <button class="foto-add" onclick="document.getElementById('fc-file').click()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Foto
+      </button>
+    </div>
+    <input type="file" id="fc-file" accept="image/*" capture="environment" style="display:none" onchange="addFoto(this,'fc')">
+  </div>
+
+  <!-- Injúrias: marcar onde + texto livre (montado pelo risco.js) -->
+  <div id="fc-categorias"></div>
+
+  <!-- Ambiente ao redor -->
+  <div class="card">
+    <div class="action-title" style="margin-bottom:6px">Ambiente ao redor</div>
+    <textarea id="fc-ambiente" rows="4" placeholder="Descreva o entorno: calçada, rede elétrica, edificações, trânsito, outras árvores…"></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="salvarFichaCampo()">Salvar ficha</button>
     <button class="btn" onclick="abrirRisco()">Cancelar</button>
   </div>
 </section>

@@ -145,7 +145,42 @@ function blocoItens(titulo, labels, scores) {
   }).join('');
   return `<div><table class="items"><tbody>${linhas}</tbody></table></div>`;
 }
+/* Ficha de Avaliação de Campo: tabela de injúrias (marcado em cada parte) + textos */
+const FC_PARTES = ['Base do fuste', 'Fuste', 'Copa', 'Galhos'];
+const FC_CATEGORIAS = [['mecanica', 'Injúria mecânica'], ['biologica', 'Injúria biológica']];
+function relatorioCampo(r, fotos) {
+  const f = r.ficha || {};
+  const coord = r.lat ? `${(+r.lat).toFixed(6)}, ${(+r.lng).toFixed(6)}` : '—';
+  const cab = FC_PARTES.map(p => `<td class="sc" style="width:90px;font-weight:600">${esc(p)}</td>`).join('');
+  const linhas = FC_CATEGORIAS.map(([k, t]) => {
+    const marc = ((f[k] || {}).partes) || [];
+    return `<tr><td><b>${t}</b></td>${FC_PARTES.map(p => `<td class="sc">${marc.includes(p) ? '✕' : ''}</td>`).join('')}</tr>`;
+  }).join('');
+  const textos = FC_CATEGORIAS.map(([k, t]) => (f[k] || {}).texto ? `<h4>${t}</h4><div class="obs">${esc(f[k].texto)}</div>` : '').join('');
+  return `<div class="report">
+    <div class="rep-h">
+      <div class="tit">Ficha de avaliação de campo</div>
+      <div class="sub">Secretaria Municipal de Meio Ambiente · Divisão do Horto Municipal</div>
+      <div class="rep-meta"><span>Id: <b>${esc(String(r.id_risco || '').slice(0, 8))}</b> · Processo: <b>${esc(r.n_processo || '—')}</b></span><span>Data: <b>${esc(fmtData(r.criado_em))}</b></span></div>
+    </div>
+    <div class="grid2">
+      <div class="kv"><b>Nome popular:</b> ${esc(r.especie || '—')}</div>
+      <div class="kv"><b>Nome científico:</b> <i>${esc(r.nome_cientifico || '—')}</i></div>
+      <div class="kv"><b>CAP:</b> ${r.cap != null ? esc(r.cap) + ' m' : '—'} &nbsp;·&nbsp; <b>H:</b> ${r.altura_total != null ? esc(r.altura_total) + ' m' : '—'}</div>
+      <div class="kv"><b>Avaliador:</b> ${esc(r.avaliador || '—')}</div>
+      <div class="kv" style="grid-column:1/-1"><b>Endereço:</b> ${esc(r.endereco || '—')}</div>
+      <div class="kv"><b>Coordenadas:</b> ${esc(coord)}</div>
+    </div>
+    <h4>Injúrias</h4>
+    <table class="items" style="border:1px solid #D9E0EC"><tbody><tr><td></td>${cab}</tr>${linhas}</tbody></table>
+    ${textos}
+    <h4>Ambiente ao redor</h4><div class="obs">${esc(f.ambiente || '—')}</div>
+    ${fotos.length ? `<h4>Fotos (${fotos.length})</h4><div class="fotos">${fotos.map(x => `<a href="${linkFoto(x.drive_file_id)}" target="_blank" rel="noopener"><img src="${img(x.drive_file_id, 600)}" alt="foto" onerror="this.style.opacity=.2"></a>`).join('')}</div>` : ''}
+  </div>`;
+}
+
 function relatorio(r, fotos) {
+  if (r.tipo_ficha === 'campo') return relatorioCampo(r, fotos);
   const coord = r.lat ? `${(+r.lat).toFixed(6)}, ${(+r.lng).toFixed(6)}` : '—';
   const alvos = (r.alvos || []); const manejo = (r.manejo || []);
   return `<div class="report">

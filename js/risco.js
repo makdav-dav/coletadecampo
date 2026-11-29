@@ -40,7 +40,7 @@ function renderRiscoLista() {
   el.innerHTML = arr.map(r => `
     <div class="list-item">
       <div>
-        <div class="li-title">${escapeHtml(r.especie || '(sem espécie)')}</div>
+        <div class="li-title">${escapeHtml(r.especie || '(sem espécie)')} <span class="badge">${r.tipo_ficha === 'campo' ? 'Ficha de campo' : 'Seitz'}</span></div>
         <div class="li-sub">${escapeHtml(r.n_processo ? 'Proc. ' + r.n_processo + ' · ' : '')}${escapeHtml(r.endereco || '')}${r.criado_em ? ' · ' + fmtDataRk(r.criado_em) : ''}</div>
       </div>
       ${r.lat ? `<a class="badge" href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">📍</a>` : ''}
@@ -51,8 +51,9 @@ function fmtDataRk(iso) { try { return new Date(iso).toLocaleDateString('pt-BR')
 async function atualizarRiscoOnline() {
   if (!sessionValida() || !navigator.onLine) return;
   try {
-    const rows = await sbSelect('arvores_risco', 'select=id_risco,n_processo,especie,endereco,lat,lng,criado_em&order=criado_em.desc&limit=200');
-    setCacheRisco((rows || []).map(r => ({ id_risco: r.id_risco, n_processo: r.n_processo, especie: r.especie, endereco: r.endereco, lat: r.lat, lng: r.lng, criado_em: r.criado_em })));
+    // select=* para não quebrar se a coluna tipo_ficha ainda não existir no banco
+    const rows = await sbSelect('arvores_risco', 'select=*&order=criado_em.desc&limit=200');
+    setCacheRisco((rows || []).map(r => ({ id_risco: r.id_risco, tipo_ficha: r.tipo_ficha || 'seitz', n_processo: r.n_processo, especie: r.especie, endereco: r.endereco, lat: r.lat, lng: r.lng, criado_em: r.criado_em })));
     if (document.getElementById('page-risco').classList.contains('active')) renderRiscoLista();
   } catch (e) { console.warn('risco online:', e.message); }
 }
@@ -134,5 +135,92 @@ async function salvarAvaliacaoRisco() {
   arr.unshift({ id_risco: dados.id_risco, n_processo: dados.n_processo, especie, endereco: dados.endereco, lat: dados.lat, lng: dados.lng, criado_em: dados.criado_em });
   setCacheRisco(arr);
   showToast('Avaliação de risco salva.', 'success');
+  abrirRisco();
+}
+
+/* ================================================================
+   FICHA DE AVALIAÇÃO DE CAMPO (modelo em papel da Divisão do Horto)
+   Para cada categoria de injúria: marcar onde ocorre (base do fuste,
+   fuste, copa, galhos) + texto livre. No fim, ambiente ao redor.
+   Fica na mesma tabela (arvores_risco) com tipo_ficha = 'campo'.
+   ================================================================ */
+const FC_PARTES = ['Base do fuste', 'Fuste', 'Copa', 'Galhos'];
+const FC_CATEGORIAS = [
+  { chave: 'mecanica', titulo: 'Injúria mecânica', dica: 'Batidas, cortes, lesões de casca, anelamento, fiação…' },
+  { chave: 'biologica', titulo: 'Injúria biológica', dica: 'Fungos, podridão, cupins/brocas, erva-de-passarinho…' }
+];
+
+function novaFichaCampo() {
+  showPage('fc-form');
+  ['fc-proc', 'fc-esp', 'fc-cient', 'fc-cap', 'fc-altura', 'fc-end', 'fc-ambiente'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
+  document.getElementById('fc-id').textContent = 'gerado ao salvar';
+  document.getElementById('fc-avaliador').textContent = userEmail || '(não identificado)';
+  gpsAtual = null;
+  document.getElementById('fc-gps-status').textContent = 'GPS não capturado';
+  document.getElementById('fc-gps-coord').textContent = '';
+  fotosForm.fc = [];
+  document.querySelectorAll('#fc-fotos .foto-wrap').forEach(el => el.remove());
+  const dl = document.getElementById('fc-esp-list');
+  if (dl) dl.innerHTML = catalogo().map(c => `<option value="${escapeHtml(c.nome_popular)}">`).join('');
+  document.getElementById('fc-categorias').innerHTML = FC_CATEGORIAS.map(c => `
+    <div class="card">
+      <div class="action-title" style="margin-bottom:4px">${c.titulo}</div>
+      <div class="page-sub" style="margin-bottom:8px">Marque onde ocorre.</div>
+      <div class="chips" id="fc-${c.chave}-partes">
+        ${FC_PARTES.map(p => `<span class="chip" data-v="${p}" onclick="this.classList.toggle('on')">${p}</span>`).join('')}
+      </div>
+      <label>Descrição</label>
+      <textarea id="fc-${c.chave}-texto" rows="3" placeholder="${c.dica}"></textarea>
+    </div>`).join('');
+  window.scrollTo(0, 0);
+}
+
+// preenche o nome científico pelo catálogo, sem apagar o que já foi digitado
+function fcSugerirCientifico() {
+  const pop = document.getElementById('fc-esp').value.trim().toLowerCase();
+  const c = catalogo().find(x => (x.nome_popular || '').toLowerCase() === pop);
+  const cient = document.getElementById('fc-cient');
+  if (c && c.nome_cientifico && !cient.value.trim()) cient.value = c.nome_cientifico;
+}
+
+async function salvarFichaCampo() {
+  const especie = document.getElementById('fc-esp').value.trim();
+  const nome_cientifico = document.getElementById('fc-cient').value.trim();
+  if (!especie && !nome_cientifico) return showToast('Informe o nome popular ou o científico.', 'error');
+  const g = gpsAtual;
+  const ficha = { partes: FC_PARTES };
+  FC_CATEGORIAS.forEach(c => {
+    ficha[c.chave] = {
+      partes: [...document.querySelectorAll(`#fc-${c.chave}-partes .chip.on`)].map(x => x.dataset.v),
+      texto: document.getElementById(`fc-${c.chave}-texto`).value.trim() || null
+    };
+  });
+  ficha.ambiente = document.getElementById('fc-ambiente').value.trim() || null;
+  const dados = {
+    id_risco: uuid(),
+    tipo_ficha: 'campo',
+    n_processo: document.getElementById('fc-proc').value.trim() || null,
+    especie: especie || nome_cientifico,
+    nome_cientifico: nome_cientifico || null,
+    avaliador: userEmail || null,
+    endereco: document.getElementById('fc-end').value.trim() || null,
+    lat: g ? g.lat : null, lng: g ? g.lng : null,
+    lat_gps: g ? (g.lat_gps != null ? g.lat_gps : g.lat) : null,
+    lng_gps: g ? (g.lng_gps != null ? g.lng_gps : g.lng) : null,
+    precisao_m: g && g.prec != null ? Math.round(g.prec * 10) / 10 : null,
+    ajustado: g ? !!g.ajustado : null,
+    cap: rkNumOuNull('fc-cap'),
+    altura_total: rkNumOuNull('fc-altura'),
+    ficha,
+    obs: ficha.ambiente,   // aparece também no painel/planilha, que já mostram "obs"
+    criado_em: agora(),
+    criado_por: userEmail
+  };
+  await enqueue({ tipo: 'insert', tabela: 'arvores_risco', dados });
+  await enfileirarFotos('fc', 'arvore_risco', dados.id_risco, dados.especie);
+  const arr = cacheRisco();
+  arr.unshift({ id_risco: dados.id_risco, tipo_ficha: 'campo', n_processo: dados.n_processo, especie: dados.especie, endereco: dados.endereco, lat: dados.lat, lng: dados.lng, criado_em: dados.criado_em });
+  setCacheRisco(arr);
+  showToast('Ficha de avaliação de campo salva.', 'success');
   abrirRisco();
 }
