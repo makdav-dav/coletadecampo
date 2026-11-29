@@ -646,3 +646,5 @@ async function procImportar(input) {
 }
 
 window.addEventListener('DOMContentLoaded', atualizarHomeProc);
+// a grade (processos.html) manda para cá: index.html#importar-ipm abre direto a importação
+window.addEventListener('load', () => { if (location.hash === '#importar-ipm') setTimeout(() => showPage('proc-import'), 300); });
