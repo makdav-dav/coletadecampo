@@ -188,6 +188,24 @@
   }
   .badge.warn { background: var(--warning-light); color: var(--warning); }
   .badge.red { background: var(--danger-light); color: var(--danger); }
+  .badge.mid { background: #F6F1DC; color: #7A5D00; }
+  .badge.mute { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  /* Processos */
+  input[type=date] { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid var(--border);
+    border-radius: var(--radius); background: #fff; color: var(--text-primary); font-family: inherit; }
+  .kv { display: grid; grid-template-columns: 112px 1fr; gap: 7px 12px; font-size: 13.5px; }
+  .kv dt { color: var(--text-secondary); font-weight: 600; }
+  .kv dd { color: var(--text-primary); overflow-wrap: anywhere; }
+  .kv dd a { color: var(--accent); font-weight: 600; }
+  .proc-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .proc-acoes .btn { font-size: 13.5px; padding: 11px 10px; }
+  .proc-acoes .btn-sm { width: 100%; }
+  .proc-aviso { background: var(--warning-light); color: var(--warning); border-radius: var(--radius);
+    padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .proc-ev { font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .proc-ev:last-child { border-bottom: 0; }
+  .proc-movs summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); margin-top: 12px; }
 
   .sticky-lev {
     background: var(--accent-dark); color: #fff; border-radius: var(--radius-lg);

@@ -61,6 +61,7 @@ async function onSessionReady() {
   carregarCatalogo();
   carregarPapel();
   sincronizarContadorJD();
+  if (typeof atualizarProcOnline === 'function') atualizarProcOnline();
   drainQueue();
 }
 

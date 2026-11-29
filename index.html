@@ -58,6 +58,11 @@
     <div><div class="action-title">Risco de árvores</div><div class="action-desc">Avaliação de risco de queda (método Seitz) por análise visual</div></div>
   </div>
 
+  <div class="card action-card" onclick="abrirProcessos()">
+    <div class="action-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+    <div><div class="action-title">Processos</div><div class="action-desc" id="home-proc-desc">Triagem e acompanhamento dos processos do IPM</div></div>
+  </div>
+
   <div class="card action-card" onclick="abrirConsulta()">
     <div class="action-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
     <div><div class="action-title">Consulta</div><div class="action-desc">Ver dados coletados, fotos e exportar planilha</div></div>
@@ -889,6 +894,64 @@
   </div>
 </section>
 
+<!-- ============ PROCESSOS: LISTA ============ -->
+<section class="page" id="page-proc">
+  <h2>Processos</h2>
+  <div class="page-sub">Acompanhamento interno dos processos do IPM. O IPM continua sendo o oficial.</div>
+  <div class="row2">
+    <select id="proc-eu" onchange="procSetEu(this.value)"></select>
+    <button class="btn" onclick="showPage('proc-import')">⬆️ Importar do IPM</button>
+  </div>
+  <div class="chips" id="proc-filtros" style="margin-top:12px">
+    <span class="chip on-green" data-f="abertos" onclick="procSetFiltro('abertos')">Abertos</span>
+    <span class="chip" data-f="meus" onclick="procSetFiltro('meus')">Meus</span>
+    <span class="chip" data-f="criticos" onclick="procSetFiltro('criticos')">Críticos e altos</span>
+    <span class="chip" data-f="triagem" onclick="procSetFiltro('triagem')">Para triar</span>
+    <span class="chip" data-f="aguardando" onclick="procSetFiltro('aguardando')">Aguardando</span>
+    <span class="chip" data-f="vistoria" onclick="procSetFiltro('vistoria')">Vistoria hoje</span>
+    <span class="chip" data-f="camara" onclick="procSetFiltro('camara')">Câmara / MP</span>
+    <span class="chip" data-f="vencidos" onclick="procSetFiltro('vencidos')">Vencidos</span>
+    <span class="chip" data-f="ipm" onclick="procSetFiltro('ipm')">Falta encerrar no IPM</span>
+    <span class="chip" data-f="fechados" onclick="procSetFiltro('fechados')">Fechados</span>
+  </div>
+  <input type="text" id="proc-busca" placeholder="🔍 protocolo, endereço, requerente ou vereador" oninput="renderProcLista()" style="margin-top:12px">
+  <div class="page-sub" id="proc-contagem" style="margin:8px 0 0"></div>
+  <div id="proc-lista" style="margin-top:8px"></div>
+  <div class="btn-row" style="margin-top:14px">
+    <button class="btn" onclick="showPage('home')">Voltar ao início</button>
+  </div>
+</section>
+
+<!-- ============ PROCESSOS: FICHA (página inteira) ============ -->
+<section class="page" id="page-proc-ficha">
+  <div id="proc-ficha-corpo"></div>
+</section>
+
+<!-- ============ PROCESSOS: TRIAGEM / AÇÃO ============ -->
+<section class="page" id="page-proc-acao">
+  <h2 id="proc-acao-titulo">—</h2>
+  <div class="page-sub" id="proc-acao-sub"></div>
+  <div class="card" id="proc-acao-campos"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="procSalvarAcao()">Salvar</button>
+    <button class="btn" onclick="abrirProcFicha(procAtualId)">Cancelar</button>
+  </div>
+</section>
+
+<!-- ============ PROCESSOS: IMPORTAR DO IPM ============ -->
+<section class="page" id="page-proc-import">
+  <h2>Importar do IPM</h2>
+  <div class="page-sub">Rode a extração no Atende.Net (guia em <i>extracao_processo_digital_campo_largo.md</i>) e escolha aqui o arquivo <b>catalogo_completo_AAAA-MM-DD.json</b>. A importação atualiza só a situação no IPM; triagem e andamento interno não são tocados.</div>
+  <div class="card">
+    <input type="file" id="proc-imp-file" accept=".json,application/json" style="display:none" onchange="procImportar(this)">
+    <button class="btn btn-primary" onclick="document.getElementById('proc-imp-file').click()">Escolher o JSON</button>
+  </div>
+  <div id="proc-imp-res"></div>
+  <div class="btn-row">
+    <button class="btn" onclick="abrirProcessos()">Voltar aos processos</button>
+  </div>
+</section>
+
 <!-- ============ CONSULTA ============ -->
 <section class="page" id="page-consulta">
   <h2>Consulta</h2>
@@ -989,6 +1052,7 @@
 <script src="js/horto.js"></script>
 <script src="js/risco.js"></script>
 <script src="js/emergencia.js"></script>
+<script src="js/processos.js"></script>
 <script src="js/os-pdf.js"></script>
 <script src="js/importacao.js"></script>
 <script src="js/consulta.js"></script>

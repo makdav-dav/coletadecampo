@@ -129,12 +129,14 @@ async function salvarAvaliacaoRisco() {
     criado_em: agora(),
     criado_por: userEmail
   };
+  if (typeof procVinculoId === 'function') dados.processo_id = procVinculoId(dados.n_processo);
   await enqueue({ tipo: 'insert', tabela: 'arvores_risco', dados });
   await enfileirarFotos('rk', 'arvore_risco', dados.id_risco, especie);
   const arr = cacheRisco();
   arr.unshift({ id_risco: dados.id_risco, n_processo: dados.n_processo, especie, endereco: dados.endereco, lat: dados.lat, lng: dados.lng, criado_em: dados.criado_em });
   setCacheRisco(arr);
   showToast('Avaliação de risco salva.', 'success');
+  if (typeof procAposFicha === 'function' && await procAposFicha(dados)) return;
   abrirRisco();
 }
 
@@ -216,11 +218,13 @@ async function salvarFichaCampo() {
     criado_em: agora(),
     criado_por: userEmail
   };
+  if (typeof procVinculoId === 'function') dados.processo_id = procVinculoId(dados.n_processo);
   await enqueue({ tipo: 'insert', tabela: 'arvores_risco', dados });
   await enfileirarFotos('fc', 'arvore_risco', dados.id_risco, dados.especie);
   const arr = cacheRisco();
   arr.unshift({ id_risco: dados.id_risco, tipo_ficha: 'campo', n_processo: dados.n_processo, especie: dados.especie, endereco: dados.endereco, lat: dados.lat, lng: dados.lng, criado_em: dados.criado_em });
   setCacheRisco(arr);
   showToast('Ficha de avaliação de campo salva.', 'success');
+  if (typeof procAposFicha === 'function' && await procAposFicha(dados)) return;
   abrirRisco();
 }
