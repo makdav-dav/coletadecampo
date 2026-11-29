@@ -100,7 +100,14 @@ Os prazos ficam em `os_config`, para poderem ser ajustados. O único prazo legal
   - "Mandar para OS" cria o pedido em `os_solicitacoes` (origem `processo`);
   - importação do JSON do IPM: upsert só dos campos do IPM, com novos, mudados, saídos da caixa e conflitos.
 - A migração única da planilha fica fora do git: `Arquivos processos/migracao_processos_2026-11-29.sql`.
-- Pendente: no Emitir OS, a baixa da OS mudar o processo para "Executado" (hoje a ficha só mostra o status do pedido de OS).
+- `processos_os_gatilhos.sql` (rodar depois do `processos.sql`): gatilhos no banco, que valem para qualquer app.
+  - **Vínculo:** a solicitação com `n_processo` se liga ao processo sozinha, inclusive as recriadas pelo "Devolver".
+  - **Item numa OS:** o processo vai para "Em execução".
+  - **Baixa** (item de OS ou isolado): o processo vai para "Executado".
+  - **Baixa desfeita:** volta para "Em execução".
+  - **Devolução:** só grava um evento.
+
+  Processo já respondido ou encerrado não muda de status; só ganha o evento.
 
 ## 8. Decisões (29/11/2026)
 
