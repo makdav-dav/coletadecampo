@@ -58,7 +58,7 @@
     <div><div class="action-title">Risco de árvores</div><div class="action-desc">Avaliação de risco de queda (método Seitz) por análise visual</div></div>
   </div>
 
-  <div class="card action-card" onclick="abrirProcessos()">
+  <div class="card action-card" onclick="if (window.innerWidth >= 900) location.href = 'processos.html'; else abrirProcessos()">
     <div class="action-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
     <div><div class="action-title">Processos</div><div class="action-desc" id="home-proc-desc">Triagem e acompanhamento dos processos do IPM</div></div>
   </div>
@@ -90,6 +90,7 @@
   <!-- Painéis de gestão (páginas de acompanhamento — exigem login autorizado) -->
   <div class="home-sec-title">Painéis de gestão <span class="tag">acesso restrito</span></div>
   <div class="hub-links">
+    <a class="hub-link" href="processos.html" target="_blank" rel="noopener">📋 Processos<small>Grade com todos os processos, filtros e andamento</small></a>
     <a class="hub-link" href="painel.html" target="_blank" rel="noopener">📊 Painel geral<small>Coleta de campo — mapa e progresso</small></a>
     <a class="hub-link" href="horto-painel.html" target="_blank" rel="noopener">🌱 Horto<small>Inventário, croqui, mapa e movimentações</small></a>
     <a class="hub-link" href="painel-risco.html" target="_blank" rel="noopener">🌲 Risco de árvores<small>Avaliações e relatórios para impressão</small></a>

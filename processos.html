@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Processos — Gestão</title>
+<meta name="theme-color" content="#1F3B72">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-primary); font-size: 13px; }
+  header { background: var(--accent-dark); color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header .logo { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; }
+  header .ht { font-size: 15px; font-weight: 700; }
+  header .hs { font-size: 12px; opacity: .8; }
+  header .hr { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header .hr a { color: #fff; text-decoration: none; border: 1.5px solid rgba(255,255,255,.55); border-radius: 20px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; }
+  header #u-email { font-size: 12px; opacity: .85; }
+  header #btn-auth { border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; border-radius: 20px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+  .gate { max-width: 460px; margin: 80px auto; text-align: center; padding: 24px; }
+  .gate h2 { font-size: 20px; } .gate p { color: var(--text-secondary); }
+  .btn { border: 1px solid var(--border); background: #fff; color: var(--text-primary); border-radius: 7px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+
+  main { padding: 16px 20px 40px; }
+
+  /* números do topo = filtros rápidos */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
+  .tile:hover { border-color: var(--accent-mid); }
+  .tile.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-light); }
+  .tile .lbl { font-size: 11px; color: var(--text-secondary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .num { font-size: 19px; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .tile.alerta .num { color: var(--danger); }
+
+  .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .inp { border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; font-size: 12.5px; background: var(--surface); color: var(--text-primary); font-family: inherit; }
+  .inp.busca { min-width: 220px; flex: 1; max-width: 380px; }
+  .tools label { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .grow { flex: 1; }
+  .cont { font-size: 12px; color: var(--text-secondary); }
+
+  /* grade */
+  .tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: calc(100vh - 205px); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th { position: sticky; top: 0; z-index: 2; background: #F6F8FB; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--text-secondary);
+       text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text-primary); }
+  th .seta { color: var(--accent); margin-left: 3px; }
+  td { padding: 7px 10px; border-bottom: 1px solid #EDF1F6; vertical-align: top; }
+  tr.lin { cursor: pointer; }
+  tr.lin:hover td { background: #F7F9FC; }
+  tr.lin.aberta td { background: var(--accent-light); }
+  td.pri { border-left: 4px solid transparent; white-space: nowrap; }
+  tr.p1 td.pri { border-left-color: var(--danger); }
+  tr.p2 td.pri { border-left-color: #D68A2E; }
+  tr.p3 td.pri { border-left-color: #C9B458; }
+  tr.p4 td.pri { border-left-color: #C8D0DC; }
+  .tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; padding: 2px 7px; border-radius: 9px; background: var(--bg); color: var(--text-secondary); }
+  .tag.p1 { background: var(--danger-light); color: var(--danger); }
+  .tag.p2 { background: var(--warning-light); color: var(--warning); }
+  .tag.p3 { background: #F6F1DC; color: #7A5D00; }
+  .prot { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .res { max-width: 310px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub { color: var(--text-secondary); font-size: 12px; }
+  .nowrap { white-space: nowrap; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .venc { color: var(--danger); font-weight: 700; }
+  .ic { white-space: nowrap; font-size: 12px; }
+  .ic span { display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 8px; background: var(--bg); color: var(--text-secondary); font-weight: 600; }
+  .ic span.r { background: var(--danger-light); color: var(--danger); }
+  tr.grupo td { background: #EEF2F8; font-weight: 800; font-size: 12px; color: var(--accent-dark); padding: 6px 10px; position: sticky; top: 33px; z-index: 1; }
+
+  /* detalhe dentro da grade */
+  tr.det > td { background: #FBFCFE; padding: 0; border-bottom: 2px solid var(--accent-mid); }
+  .det-in { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap: 18px; padding: 14px 16px 16px; }
+  .det-in h4 { margin: 0 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--accent-dark); }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; }
+  .kv dt { color: var(--text-secondary); font-weight: 600; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .ed { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .ed .inp { width: 100%; }
+  .tl { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .tl div { padding: 6px 9px; border-bottom: 1px solid #EDF1F6; }
+  .tl div:last-child { border-bottom: 0; }
+  .tl b { font-weight: 700; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .tabs button { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-secondary); font-family: inherit; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .aviso { background: var(--warning-light); color: var(--warning); border-radius: 7px; padding: 6px 9px; font-weight: 700; margin-bottom: 8px; }
+  .empty { padding: 30px; text-align: center; color: var(--text-muted); }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(140%); background: #222; color: #fff; padding: 10px 18px; border-radius: 22px; font-size: 13px; font-weight: 600; z-index: 100; transition: .25s; }
+  #toast.show { transform: translateX(-50%) translateY(0); } #toast.error { background: var(--danger); } #toast.ok { background: var(--success); }
+  @media (max-width: 1100px) { .det-in { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+  <div>
+    <div class="ht">Processos — gestão</div>
+    <div class="hs">Departamento de Produção Vegetal e Arborização · espelho do IPM + andamento interno</div>
+  </div>
+  <div class="hr">
+    <a href="painel.html">Painel geral</a>
+    <a href="painel-risco.html">🌲 Risco</a>
+    <a href="index.html">App de campo</a>
+    <span id="u-email"></span>
+    <button id="btn-auth" onclick="handleAuth()">Conectar</button>
+  </div>
+</header>
+
+<div class="gate" id="gate">
+  <h2>Processos</h2>
+  <p id="gate-msg">Conecte-se com sua conta Google autorizada.</p>
+  <button class="btn btn-primary" id="gate-btn" onclick="handleAuth()">Conectar com Google</button>
+</div>
+
+<main id="app" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="tools">
+    <input id="f-busca" class="inp busca" placeholder="🔍 protocolo, resumo, endereço, requerente, vereador…" oninput="render()">
+    <select id="f-status" class="inp" onchange="render()"></select>
+    <select id="f-cat" class="inp" onchange="render()"></select>
+    <select id="f-resp" class="inp" onchange="render()"></select>
+    <select id="f-origem" class="inp" onchange="render()"></select>
+    <select id="f-grupo" class="inp" onchange="render()" title="Agrupar">
+      <option value="">Sem agrupar</option><option value="prioridade">Agrupar por prioridade</option><option value="categoria">Agrupar por categoria</option>
+      <option value="status_interno">Agrupar por status</option><option value="responsavel">Agrupar por responsável</option><option value="origem">Agrupar por origem</option>
+    </select>
+    <button class="btn" onclick="limparFiltros()">Limpar</button>
+    <div class="grow"></div>
+    <span class="cont" id="cont"></span>
+    <button class="btn" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn" onclick="carregar()">↻ Atualizar</button>
+  </div>
+  <div class="tbl-wrap" id="tbl"><div class="empty">Carregando…</div></div>
+</main>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://bsgkloaziukpjjzxxeja.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzZ2tsb2F6aXVrcGpqenh4ZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxNTU4OTIsImV4cCI6MjA5OTczMTg5Mn0.Nbb_1X0soL35nFnbBMJO0lkyqlcfHq-o_AYD5hys90k';
+
+const STATUS = { recebido: 'Recebido', triado: 'Triado', aguardando: 'Aguardando terceiro', vistoria_agendada: 'Vistoria agendada', vistoriado: 'Vistoriado',
+  em_execucao: 'Em execução', executado: 'Executado', respondido: 'Respondido', encerrado: 'Encerrado', duplicado: 'Duplicado', encaminhado: 'Encaminhado' };
+const FECHADOS = ['encerrado', 'duplicado', 'encaminhado'];
+const PRI = { 1: 'CRÍTICO', 2: 'ALTO', 3: 'MÉDIO', 4: 'BAIXO' };
+const CATS = ['Risco de queda / corte', 'Árvore caída', 'Poda', 'Corte (sem risco)', 'Doação de mudas', 'Doação de terra / material', 'Paisagismo / plantio',
+  'Roçada / limpeza', 'Parecer técnico (EIV)', 'Termo de compromisso (TCA)', 'Compensação / anuência IAT', 'Acesso à informação (LAI)', 'Apoio a outra secretaria',
+  'Fiscalização / denúncia', 'Ouvidoria', 'Administrativo / pagamento', 'Controle interno', 'Outros'];
+const EQUIPE = ['Deborah', 'Gian', 'Eduarda'];
+const AGUARDA = ['Defesa Civil', 'IAT', 'COCEL', 'Requerente', 'Outra secretaria', 'Fiscalização', 'Limpeza Urbana', 'Empresa terceirizada'];
+const COLS_SEL = 'id,protocolo,data_abertura,previsao_ipm,subassunto,situacao_ipm,fluxo_ipm,cc_atual_ipm,usuario_atual_ipm,na_caixa_ipm,ultima_sinc_ipm,ipm_anexos,' +
+  'pedido,requerente_nome,origem,vereador,documento_origem,categoria,resumo,endereco,bairro,ponto_ref,lat,lng,area,alvos,rede_eletrica,status_interno,prioridade,' +
+  'prioridade_motivo,responsavel,competencia,aguardando,aguardando_desde,prazo_interno,prazo_legal,principal_protocolo,relacionados,vistoria_agendada,vistoria_tecnico,' +
+  'laudo_dc_nivel,laudo_dc_autoriza,conclusao,execucao_tipo,execucao_ref,executado_em,resposta_tipo,resposta_data,encerrado_ipm,encerrado_ipm_em,motivo_encerramento,obs,fonte,atualizado_em';
+
+let sb = null, session = null, userEmail = null, papel = null;
+let P = [], kpiSel = 'abertos', ordem = { col: 'prioridade', dir: 1 }, aberto = null, detTab = 'interno';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dt = d => { if (!d) return ''; const p = String(d).slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(2)}` : d; };
+const dias = d => d ? Math.floor((Date.now() - new Date(String(d).slice(0, 10) + 'T12:00:00')) / 864e5) : null;
+const aberto_ = p => !FECHADOS.includes(p.status_interno);
+function toast(m, t) { const e = $('toast'); e.textContent = m; e.className = t || ''; e.classList.add('show'); clearTimeout(e._h); e._h = setTimeout(() => e.classList.remove('show'), 3200); }
+
+/* ── auth (mesmo padrão dos outros painéis) ── */
+function handleAuth() { if (!sb) return; if (session) { sb.auth.signOut(); return; } sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); }
+function pintarAuth() { $('btn-auth').textContent = session ? 'Sair' : 'Conectar'; $('u-email').textContent = userEmail || ''; }
+async function boot() {
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: 'implicit' } });
+  const { data: { session: s } } = await sb.auth.getSession();
+  if (s) { session = s; userEmail = s.user?.email || null; }
+  sb.auth.onAuthStateChange((ev, s2) => {
+    if (ev === 'SIGNED_IN' && s2) { session = s2; userEmail = s2.user?.email || null; entrar(); }
+    else if (ev === 'SIGNED_OUT') { session = null; userEmail = null; sairUI(); }
+    else if (s2) session = s2;
+  });
+  if (session) entrar(); else sairUI();
+}
+function sairUI() { pintarAuth(); $('app').hidden = true; $('gate').style.display = ''; }
+async function entrar() {
+  pintarAuth(); $('gate-msg').textContent = 'Verificando acesso…'; $('gate-btn').style.display = 'none';
+  try { const r = await sbGet('usuarios_autorizados', 'select=papel&email=eq.' + encodeURIComponent(userEmail)); if (r && r.length) papel = r[0].papel; } catch (e) {}
+  if (!papel) { $('gate').style.display = ''; $('app').hidden = true; $('gate-msg').innerHTML = 'A conta <b>' + esc(userEmail) + '</b> não está autorizada.'; return; }
+  $('gate').style.display = 'none'; $('app').hidden = false; montarFiltros(); carregar();
+}
+async function sbFetch(path, opts = {}) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { method: opts.method || 'GET', body: opts.body,
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json', Prefer: opts.prefer || 'return=minimal' } });
+  if (!r.ok) { const t = await r.text().catch(() => ''); let m = t; try { m = JSON.parse(t).message || t; } catch (e) {} throw new Error(m || 'HTTP ' + r.status); }
+  const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+}
+const sbGet = (t, q) => sbFetch(t + (q ? '?' + q : ''), { prefer: 'return=representation' });
+
+/* ── dados ── */
+async function carregar() {
+  $('tbl').innerHTML = '<div class="empty">Carregando…</div>';
+  try {
+    P = (await sbGet('processos', 'select=' + COLS_SEL + '&limit=5000')) || [];
+    montarFiltros(); render();
+  } catch (e) {
+    $('tbl').innerHTML = `<div class="empty">Erro ao carregar: ${esc(e.message)}${/processos|relation|schema/i.test(e.message) ? '<br>Rode o processos.sql no Supabase.' : ''}</div>`;
+  }
+}
+function opts(id, rotulo, valores, fmt) {
+  const atual = $(id).value;
+  $(id).innerHTML = `<option value="">${rotulo}</option>` + valores.map(v => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(fmt ? fmt(v) : v)}</option>`).join('');
+}
+function montarFiltros() {
+  const uniq = k => [...new Set(P.map(p => p[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'pt'));
+  opts('f-status', 'Todos os status', Object.keys(STATUS).filter(s => P.some(p => p.status_interno === s)), s => STATUS[s]);
+  opts('f-cat', 'Todas as categorias', uniq('categoria'));
+  opts('f-resp', 'Todos os responsáveis', uniq('responsavel'));
+  opts('f-origem', 'Todas as origens', uniq('origem'));
+}
+function limparFiltros() { ['f-busca', 'f-status', 'f-cat', 'f-resp', 'f-origem', 'f-grupo'].forEach(i => $(i).value = ''); kpiSel = 'abertos'; render(); }
+
+/* números do topo: cada um é um filtro */
+const KPIS = [
+  ['abertos', 'Abertos', p => aberto_(p)],
+  ['p1', 'Críticos', p => aberto_(p) && p.prioridade === 1, true],
+  ['p2', 'Altos', p => aberto_(p) && p.prioridade === 2],
+  ['triar', 'Para triar', p => p.status_interno === 'recebido'],
+  ['aguard', 'Aguardando terceiro', p => p.status_interno === 'aguardando'],
+  ['venc', 'Prazo vencido', p => aberto_(p) && ((p.prazo_legal && p.prazo_legal < hoje()) || (p.prazo_interno && p.prazo_interno < hoje())), true],
+  ['exec', 'Em execução', p => p.status_interno === 'em_execucao'],
+  ['resp', 'Falta responder', p => p.status_interno === 'executado'],
+  ['ipm', 'Encerrar no IPM', p => p.status_interno === 'encerrado' && !p.encerrado_ipm, true],
+  ['saiu', 'Saiu da caixa', p => aberto_(p) && p.na_caixa_ipm === false],
+  ['todos', 'Todos', p => true]
+];
+function setKpi(k) { kpiSel = kpiSel === k ? 'abertos' : k; render(); }
+
+function filtrado() {
+  const q = ($('f-busca').value || '').toLowerCase().trim(), st = $('f-status').value, ca = $('f-cat').value, re = $('f-resp').value, or = $('f-origem').value;
+  const kf = (KPIS.find(k => k[0] === kpiSel) || KPIS[0])[2];
+  return P.filter(p => kf(p) && (!st || p.status_interno === st) && (!ca || p.categoria === ca) && (!re || p.responsavel === re) && (!or || p.origem === or) &&
+    (!q || `${p.protocolo} ${p.resumo || ''} ${p.pedido || ''} ${p.endereco || ''} ${p.bairro || ''} ${p.requerente_nome || ''} ${p.vereador || ''} ${p.documento_origem || ''} ${p.subassunto || ''}`.toLowerCase().includes(q)));
+}
+
+/* colunas da grade: [chave, título, valor p/ ordenar, html da célula, classe] */
+function prazoDe(p) { return [p.prazo_legal, p.prazo_interno].filter(Boolean).sort()[0] || null; }
+function alertas(p) {
+  const a = [];
+  if (p.laudo_dc_autoriza) a.push(['DC autorizou', 1]);
+  if (p.principal_protocolo) a.push(['dup. de ' + p.principal_protocolo, 0]);
+  if (p.status_interno === 'encerrado' && !p.encerrado_ipm) a.push(['encerrar no IPM', 1]);
+  if (aberto_(p) && p.na_caixa_ipm === false) a.push(['saiu da caixa', 0]);
+  if (p.previsao_ipm && p.previsao_ipm < hoje() && aberto_(p)) a.push(['previsão IPM vencida', 0]);
+  return a;
+}
+const COLS = [
+  ['prioridade', 'Prior.', p => p.prioridade || 9, p => `<span class="tag p${p.prioridade || ''}">${PRI[p.prioridade] || '—'}</span>`, 'pri'],
+  ['protocolo', 'Protocolo', p => (p.protocolo.split('/')[1] || '') + String(p.protocolo.split('/')[0]).padStart(7, '0'), p => `<span class="prot">${esc(p.protocolo)}</span>`],
+  ['resumo', 'Resumo / pedido', p => (p.resumo || p.pedido || '').toLowerCase(), p => `<div class="res" title="${esc(p.resumo || p.pedido || '')}">${esc(p.resumo || p.pedido || p.subassunto || '—')}</div>${motivoDiferente(p) ? `<div class="sub res">${esc(p.prioridade_motivo)}</div>` : ''}`],
+  ['categoria', 'Categoria', p => p.categoria || '~', p => `<span class="nowrap">${esc(p.categoria || '—')}</span>`],
+  ['status_interno', 'Status', p => Object.keys(STATUS).indexOf(p.status_interno), p => `<span class="nowrap">${esc(STATUS[p.status_interno] || p.status_interno)}</span>${p.status_interno === 'aguardando' && p.aguardando ? `<div class="sub nowrap">${esc(p.aguardando)} · ${dias(p.aguardando_desde) ?? '?'} d</div>` : ''}${p.status_interno === 'vistoria_agendada' && p.vistoria_agendada ? `<div class="sub">${dt(p.vistoria_agendada)}</div>` : ''}`],
+  ['responsavel', 'Resp.', p => p.responsavel || '~', p => esc(p.responsavel || '—')],
+  ['origem', 'Origem', p => p.origem || '~', p => `<span class="nowrap">${esc(p.origem || '—')}</span>${p.vereador ? `<div class="sub nowrap">${esc(p.vereador)}</div>` : ''}`],
+  ['dias', 'Aberto há', p => -(dias(p.data_abertura) ?? -1), p => { const d = dias(p.data_abertura); return d == null ? '—' : `<span class="${d > 60 && aberto_(p) ? 'venc' : ''}">${d} d</span>`; }, 'num'],
+  ['prazo', 'Prazo', p => prazoDe(p) || '9999', p => { const z = prazoDe(p); return z ? `<span class="${z < hoje() && aberto_(p) ? 'venc' : ''}">${dt(z)}</span>` : '—'; }, 'nowrap'],
+  ['local', 'Local', p => (p.bairro || p.endereco || '~').toLowerCase(), p => `<div class="res" style="max-width:220px" title="${esc([p.endereco, p.bairro].filter(Boolean).join(' · '))}">${esc(p.endereco || '—')}</div>${p.bairro ? `<div class="sub">${esc(p.bairro)}</div>` : ''}`],
+  ['ipm', 'No IPM', p => (p.usuario_atual_ipm || '~'), p => `<span class="nowrap">${esc(p.situacao_ipm || '—')}</span><div class="sub nowrap">${esc(nomeCurto(p.usuario_atual_ipm))}</div>`],
+  ['alertas', 'Alertas', p => -alertas(p).length, p => `<div class="ic">${alertas(p).map(([t, r]) => `<span class="${r ? 'r' : ''}">${esc(t)}</span>`).join('')}</div>`]
+];
+// o motivo só aparece na grade se disser algo além do resumo
+function motivoDiferente(p) {
+  const m = (p.prioridade_motivo || '').replace(/[….\s]+$/, '').toLowerCase(), r = (p.resumo || p.pedido || '').toLowerCase();
+  return m && !r.startsWith(m.slice(0, 40));
+}
+function nomeCurto(n) { if (!n) return ''; const w = String(n).toLowerCase().split(/\s+/); return w.length > 1 ? cap(w[0]) + ' ' + cap(w[w.length - 1]) : cap(w[0]); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function ordenar(c) { ordem = { col: c, dir: ordem.col === c ? -ordem.dir : 1 }; render(); }
+
+function render() {
+  // números
+  $('kpis').innerHTML = KPIS.map(([k, l, f, alerta]) => { const n = P.filter(f).length;
+    return `<button class="tile ${kpiSel === k ? 'on' : ''} ${alerta && n ? 'alerta' : ''}" onclick="setKpi('${k}')"><div class="lbl">${l}</div><div class="num">${n}</div></button>`; }).join('');
+  let rows = filtrado();
+  const col = COLS.find(c => c[0] === ordem.col) || COLS[0];
+  rows.sort((a, b) => { const x = col[2](a), y = col[2](b); return (x < y ? -1 : x > y ? 1 : 0) * ordem.dir || (dias(b.data_abertura) || 0) - (dias(a.data_abertura) || 0); });
+  $('cont').textContent = `${rows.length} de ${P.length} processos`;
+  if (!rows.length) { $('tbl').innerHTML = '<div class="empty">Nada com esses filtros.</div>'; return; }
+  const grupo = $('f-grupo').value;
+  if (grupo) rows.sort((a, b) => String(rotGrupo(grupo, a)).localeCompare(String(rotGrupo(grupo, b)), 'pt', { numeric: true }));
+  let html = '<table><thead><tr>' + COLS.map(c => `<th class="${c[4] === 'num' ? 'num' : ''}" onclick="ordenar('${c[0]}')">${c[1]}${ordem.col === c[0] ? `<span class="seta">${ordem.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr></thead><tbody>';
+  let g = null;
+  for (const p of rows) {
+    if (grupo) { const r = rotGrupo(grupo, p); if (r !== g) { g = r; html += `<tr class="grupo"><td colspan="${COLS.length}">${esc(r.replace(/^\d /, ''))} · ${rows.filter(x => rotGrupo(grupo, x) === r).length}</td></tr>`; } }
+    html += `<tr class="lin p${p.prioridade || ''} ${aberto === p.id ? 'aberta' : ''}" onclick="alternar('${p.id}')">` + COLS.map(c => `<td class="${c[4] || ''}">${c[3](p)}</td>`).join('') + '</tr>';
+    if (aberto === p.id) html += `<tr class="det"><td colspan="${COLS.length}"><div id="det-${p.id}">${detalhe(p)}</div></td></tr>`;
+  }
+  $('tbl').innerHTML = html + '</tbody></table>';
+}
+function rotGrupo(k, p) {
+  if (k === 'prioridade') return (p.prioridade || 9) + ' ' + (PRI[p.prioridade] || 'Sem prioridade');
+  if (k === 'status_interno') return Object.keys(STATUS).indexOf(p.status_interno) + ' ' + (STATUS[p.status_interno] || p.status_interno);
+  return p[k] || '(sem ' + k.replace('_interno', '') + ')';
+}
+
+/* ── detalhe dentro da grade ── */
+let EXTRA = {};
+async function alternar(id) {
+  aberto = aberto === id ? null : id; render();
+  if (!aberto) return;
+  if (!EXTRA[id]) {
+    try {
+      const [mv, ev] = await Promise.all([sbGet('processos', 'select=ipm_movs&id=eq.' + id), sbGet('processo_eventos', 'select=*&processo_id=eq.' + id + '&order=criado_em.desc')]);
+      let os = [], fichas = [];
+      try { os = await sbGet('os_solicitacoes', 'select=status,tipo_servico,trabalho,executado,criado_em&processo_id=eq.' + id) || []; } catch (e) {}
+      const p = P.find(x => x.id === id);
+      try { fichas = await sbGet('arvores_risco', 'select=tipo_ficha,especie,criado_em,avaliador&or=(processo_id.eq.' + id + ',n_processo.eq.' + encodeURIComponent(p.protocolo) + ')') || []; } catch (e) {}
+      EXTRA[id] = { movs: (mv && mv[0] && mv[0].ipm_movs) || [], eventos: ev || [], os, fichas };
+    } catch (e) { EXTRA[id] = { erro: e.message, movs: [], eventos: [], os: [], fichas: [] }; }
+  }
+  const el = $('det-' + id); if (el) el.innerHTML = detalhe(P.find(x => x.id === id));
+}
+function kv(pares) {
+  const l = pares.filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length));
+  return l.length ? '<dl class="kv">' + l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${Array.isArray(v) ? esc(v.join(', ')) : esc(v)}</dd>`).join('') + '</dl>' : '<div class="sub">—</div>';
+}
+function sel(id, lista, atual, vazio) {
+  return `<select class="inp" id="${id}">${vazio !== false ? '<option value="">—</option>' : ''}${lista.map(v => `<option value="${esc(v)}"${String(v) === String(atual) ? ' selected' : ''}>${esc(typeof v === 'number' ? PRI[v] : v)}</option>`).join('')}${atual && !lista.map(String).includes(String(atual)) ? `<option selected>${esc(atual)}</option>` : ''}</select>`;
+}
+function detalhe(p) {
+  const x = EXTRA[p.id];
+  const avisos = alertas(p).filter(a => a[1]).map(a => `<div class="aviso">${esc(a[0])}</div>`).join('');
+  const linha = !x ? '<div class="sub">Carregando…</div>' : x.erro ? `<div class="sub">Erro: ${esc(x.erro)}</div>` :
+    (detTab === 'interno'
+      ? (x.eventos.length ? x.eventos.map(e => `<div><b>${esc(new Date(e.criado_em).toLocaleString('pt-BR').slice(0, 17))}</b> · ${esc((e.criado_por || '').split('@')[0])}<br>${e.de_status !== e.para_status && e.para_status ? esc((STATUS[e.de_status] || e.de_status || '—') + ' → ' + (STATUS[e.para_status] || e.para_status)) + ' · ' : ''}${esc(e.texto || e.tipo)}</div>`).join('') : '<div class="sub">Nenhum evento.</div>')
+      : (x.movs.length ? x.movs.slice().reverse().map(m => `<div><b>${esc(m.t)}</b> · ${esc((m.d || '').slice(0, 10))}${m.u ? ' · ' + esc(nomeCurto(m.u)) : ''}${m.para ? `<br><span class="sub">→ ${esc(m.para)}</span>` : ''}${m.o ? '<br>' + esc(m.o) : ''}${m.a && m.a.length ? `<br><span class="sub">📎 ${esc(m.a.join(' · '))}</span>` : ''}</div>`).join('') : '<div class="sub">Sem linha do tempo do IPM (importe o JSON da extração).</div>'));
+  const mapa = p.lat ? `https://www.google.com/maps?q=${p.lat},${p.lng}` : (p.endereco ? `https://www.google.com/maps/search/${encodeURIComponent(p.endereco + ' ' + (p.bairro || '') + ' Campo Largo PR')}` : null);
+  return `<div class="det-in">
+    <div>
+      <h4>Demanda</h4>${avisos}
+      ${kv([['Resumo', p.resumo], ['Pedido', p.pedido], ['Requerente', p.requerente_nome], ['Origem', [p.origem, p.vereador, p.documento_origem].filter(Boolean).join(' · ')],
+        ['Endereço', [p.endereco, p.bairro, p.ponto_ref].filter(Boolean).join(' · ')], ['Área', p.area], ['Alvos', p.alvos], ['Rede elétrica', p.rede_eletrica], ['Subassunto', p.subassunto], ['Observações', p.obs]])}
+      ${mapa ? `<div style="margin-top:8px"><a class="btn" href="${mapa}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📍 Ver no mapa</a></div>` : ''}
+    </div>
+    <div>
+      <h4>Andamento</h4>
+      ${kv([['Status', STATUS[p.status_interno]], ['Competência', p.competencia], ['Aguardando', p.aguardando ? `${p.aguardando} desde ${dt(p.aguardando_desde)}` : null],
+        ['Prazo legal', dt(p.prazo_legal)], ['Prazo interno', dt(p.prazo_interno)], ['Vistoria', p.vistoria_agendada ? dt(p.vistoria_agendada) + (p.vistoria_tecnico ? ' · ' + p.vistoria_tecnico : '') : null],
+        ['Laudo DC', [p.laudo_dc_nivel, p.laudo_dc_autoriza ? 'autoriza corte' : null].filter(Boolean).join(' · ')], ['Conclusão', p.conclusao],
+        ['Execução', [p.execucao_tipo, p.execucao_ref, dt(p.executado_em)].filter(Boolean).join(' · ')], ['Resposta', [p.resposta_tipo, dt(p.resposta_data)].filter(Boolean).join(' · ')],
+        ['Encerramento', [p.motivo_encerramento, p.encerrado_ipm ? 'IPM ' + dt(p.encerrado_ipm_em) : null].filter(Boolean).join(' · ')],
+        ['Fichas de risco', x ? x.fichas.map(f => `${f.tipo_ficha === 'campo' ? 'Campo' : 'Seitz'} · ${f.especie || ''} · ${dt(f.criado_em)}`) : null],
+        ['Pedidos de OS', x ? x.os.map(o => `${o.tipo_servico || ''} · ${o.executado ? 'executado' : o.status} · ${dt(o.criado_em)}`) : null],
+        ['No IPM', [p.situacao_ipm, p.fluxo_ipm, nomeCurto(p.usuario_atual_ipm)].filter(Boolean).join(' · ')], ['Previsão IPM', dt(p.previsao_ipm)]])}
+      <div class="ed" onclick="event.stopPropagation()">
+        <span class="sub">Prioridade</span>${sel('e-pri', [1, 2, 3, 4], p.prioridade)}
+        <span class="sub">Motivo</span><input class="inp" id="e-mot" value="${esc(p.prioridade_motivo || '')}">
+        <span class="sub">Responsável</span>${sel('e-resp', EQUIPE, p.responsavel)}
+        <span class="sub">Categoria</span>${sel('e-cat', CATS, p.categoria)}
+        <span class="sub">Aguardando</span>${sel('e-agu', AGUARDA, p.aguardando)}
+        <span class="sub">Anotação</span><input class="inp" id="e-nota" placeholder="vai para a linha do tempo">
+        <span></span><div><button class="btn btn-primary" onclick="salvarRapido('${p.id}')">Salvar</button></div>
+      </div>
+    </div>
+    <div onclick="event.stopPropagation()">
+      <h4>Linha do tempo</h4>
+      <div class="tabs"><button class="${detTab === 'interno' ? 'on' : ''}" onclick="trocarTab('${p.id}','interno')">Interna (${x ? x.eventos.length : '…'})</button>
+        <button class="${detTab === 'ipm' ? 'on' : ''}" onclick="trocarTab('${p.id}','ipm')">IPM (${x ? x.movs.length : '…'})</button></div>
+      <div class="tl">${linha}</div>
+    </div>
+  </div>`;
+}
+function trocarTab(id, t) { detTab = t; const el = $('det-' + id); if (el) el.innerHTML = detalhe(P.find(x => x.id === id)); }
+
+/* ── edição rápida (prioridade, responsável, categoria, aguardando, anotação) ── */
+async function salvarRapido(id) {
+  const p = P.find(x => x.id === id); if (!p) return;
+  const pri = parseInt($('e-pri').value, 10) || null, mot = $('e-mot').value.trim() || null, resp = $('e-resp').value || null,
+        cat = $('e-cat').value || null, agu = $('e-agu').value || null, nota = $('e-nota').value.trim();
+  const patch = {}, mud = [];
+  if (pri !== p.prioridade) { patch.prioridade = pri; mud.push('prioridade ' + (PRI[p.prioridade] || '—') + ' → ' + (PRI[pri] || '—')); }
+  if (mot !== (p.prioridade_motivo || null)) patch.prioridade_motivo = mot;
+  if (resp !== (p.responsavel || null)) { patch.responsavel = resp; mud.push('responsável → ' + (resp || '—')); }
+  if (cat !== (p.categoria || null)) { patch.categoria = cat; mud.push('categoria → ' + (cat || '—')); }
+  if (agu !== (p.aguardando || null)) {
+    patch.aguardando = agu;
+    if (agu) { patch.aguardando_desde = hoje(); if (aberto_(p)) patch.status_interno = 'aguardando'; mud.push('aguardando ' + agu); }
+    else { patch.aguardando_desde = null; if (p.status_interno === 'aguardando') patch.status_interno = p.conclusao ? 'vistoriado' : 'triado'; mud.push('retomado'); }
+  }
+  if (pri === 1 && !(mot || p.prioridade_motivo)) return toast('Diga o motivo da prioridade CRÍTICA.', 'error');
+  if (p.status_interno === 'recebido' && cat && resp && !patch.status_interno) patch.status_interno = 'triado';
+  if (!Object.keys(patch).length && !nota) return toast('Nada mudou.');
+  try {
+    if (Object.keys(patch).length) {
+      patch.atualizado_em = new Date().toISOString(); patch.atualizado_por = userEmail;
+      await sbFetch('processos?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(patch) });
+    }
+    const ev = { id: crypto.randomUUID(), processo_id: id, protocolo: p.protocolo, tipo: nota && !mud.length ? 'nota' : 'triagem',
+      de_status: p.status_interno, para_status: patch.status_interno || p.status_interno, texto: [mud.join(' · '), nota].filter(Boolean).join(' — '), criado_por: userEmail };
+    await sbFetch('processo_eventos', { method: 'POST', body: JSON.stringify(ev) });
+    Object.assign(p, patch);
+    if (EXTRA[id]) EXTRA[id].eventos.unshift({ ...ev, criado_em: new Date().toISOString() });
+    toast('Salvo.', 'ok'); render();
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function exportCSV() {
+  const rows = filtrado();
+  const L = [['Prioridade', 'Protocolo', 'Resumo', 'Pedido', 'Categoria', 'Status', 'Responsável', 'Origem', 'Vereador', 'Aberto em', 'Dias', 'Prazo', 'Endereço', 'Bairro',
+    'Aguardando', 'Situação IPM', 'Com quem no IPM', 'Motivo prioridade', 'Alertas']];
+  rows.forEach(p => L.push([PRI[p.prioridade] || '', p.protocolo, p.resumo || '', p.pedido || '', p.categoria || '', STATUS[p.status_interno] || '', p.responsavel || '', p.origem || '',
+    p.vereador || '', dt(p.data_abertura), dias(p.data_abertura) ?? '', dt(prazoDe(p)), p.endereco || '', p.bairro || '', p.aguardando || '', p.situacao_ipm || '',
+    p.usuario_atual_ipm || '', p.prioridade_motivo || '', alertas(p).map(a => a[0]).join('; ')]));
+  const csv = L.map(l => l.map(c => { const s = String(c == null ? '' : c).replace(/"/g, '""'); return /[";\n]/.test(s) ? `"${s}"` : s; }).join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'processos_' + hoje() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+boot();
+</script>
+</body>
+</html>
