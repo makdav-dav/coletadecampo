@@ -1,7 +1,7 @@
 -- ================================================================
 -- PROCESSOS — regras do IPM e visibilidade (29/11/2026)
---   1) Processos em que a requerente é a Deborah (processos internos
---      dela) ficam RESTRITOS: só admin vê. A equipe vê todo o resto.
+--   1) [SUBSTITUÍDO por processos_restrito_responsavel.sql: restrito =
+--      responsável Deborah] Processos restritos: só admin vê.
 --   2) O IPM vence nos conflitos: quando a importação traz a situação
 --      do IPM, o status interno acompanha
 --        - Encerrado / Arquivado / Cancelado no IPM → "Encerrado" aqui
