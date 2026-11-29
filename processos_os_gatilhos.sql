@@ -16,7 +16,7 @@
 
 -- "082871-26", "82871 / 2026" → "82871/2026"
 create or replace function public._proc_norm(s text) returns text
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select case when m is null then null
               else (m[1]::bigint)::text || '/' || case when length(m[2]) = 2 then '20' || m[2] else m[2] end end
   from (select regexp_match(coalesce(s, ''), '(\d{3,7})\s*[/-]\s*(\d{4}|\d{2})') as m) x
