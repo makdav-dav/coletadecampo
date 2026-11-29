@@ -95,6 +95,9 @@ function _inserirFotos(body, fotos) {
   var par = achou.getElement().getParent().asParagraph();
   var idx = body.getChildIndex(par);
   par.clear();
+  // largura de cada foto em pontos (A4 útil ≈ 450 pt → 220 = duas por linha).
+  // Para mudar sem reimplantar: Propriedade do script OSE_FOTO_LARGURA (ex.: 300 = uma por linha, maior).
+  var largura = parseInt(_props().getProperty("OSE_FOTO_LARGURA"), 10) || 220;
   var grupos = [["Registro fotográfico — antes", fotos.antes || []], ["Registro fotográfico — depois", fotos.depois || []]];
   grupos.forEach(function (g) {
     if (!g[1].length) return;
@@ -105,7 +108,7 @@ function _inserirFotos(body, fotos) {
     g[1].forEach(function (url) {
       try {
         var img = linha.appendInlineImage(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getBlob());
-        var w = 140, k = w / img.getWidth();
+        var w = largura, k = w / img.getWidth();
         img.setWidth(w).setHeight(Math.round(img.getHeight() * k));
         linha.appendText("  ");
       } catch (e) { linha.appendText("(foto indisponível) "); }
