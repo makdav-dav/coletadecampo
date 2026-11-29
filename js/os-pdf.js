@@ -65,6 +65,42 @@ function nomeArquivoPdfOS(r) {
   return 'OS_Emergencial_' + (r.numero ? r.numero + '-' + new Date(r.aberto_em || r.criado_em).getFullYear() : r.id_os.slice(0, 8)) + '.pdf';
 }
 
+/* ── Google Docs: valores dos marcadores {{...}} do Doc modelo ──
+   (apps_script_os_emergencial.gs copia o modelo e troca os marcadores) */
+function camposDocOS(r) {
+  const sn = [];
+  if (r.risco_rede) sn.push('REDE ELÉTRICA ENVOLVIDA');
+  if (r.risco_vitimas) sn.push('possíveis vítimas');
+  if (r.risco_transito) sn.push('trânsito afetado');
+  let utm = '—', coord = '—', mapa = '';
+  if (r.lat != null && r.lng != null) {
+    const u = utmOS(+r.lat, +r.lng);
+    utm = `UTM ${u.zona}S · E ${u.x} · N ${u.y}`;
+    coord = `${(+r.lat).toFixed(6)}, ${(+r.lng).toFixed(6)}`;
+    mapa = `https://www.google.com/maps?q=${r.lat},${r.lng}`;
+  }
+  const d = new Date(r.aberto_em || Date.now());
+  return {
+    NUMERO: numOS(r) || '(nº a definir)',
+    DATA_HORA_ACIONAMENTO: fmtDataHoraCurta(r.aberto_em),
+    QUEM_ACIONOU: r.quem_acionou || '—',
+    ENDERECO: r.endereco || '—',
+    COORDENADAS: coord, UTM: utm, LINK_MAPA: mapa,
+    DESCRICAO: r.descricao || '—',
+    SITUACAO: (r.situacao || []).join('; ') || '—',
+    RISCOS: sn.join('; ') || 'nenhum informado',
+    ALERTA_REDE: r.risco_rede ? 'ATENÇÃO: com rede elétrica envolvida a equipe NÃO deve atuar antes do desligamento pela concessionária (Copel).' : '',
+    DATA_EXECUCAO: r.concluido_em ? fmtDataHoraCurta(r.concluido_em) : '___/___/___  ___:___ h',
+    EQUIPE: r.equipe_responsavel || '—',
+    EQUIPAMENTOS: r.equipamentos || '—',
+    SERVICO_REALIZADO: r.obs_conclusao || '—',
+    PENDENCIAS: r.pendencias || '—',
+    STATUS: r.status === 'concluida' ? 'Concluída' : 'Aberta',
+    ABERTO_POR: r.aberto_por || '—',
+    DATA_EXTENSO: `${d.getDate()} de ${MESES_OS[d.getMonth()]} de ${d.getFullYear()}`
+  };
+}
+
 /* r = linha de os_emergencial; fotos = { antes: [Blob|url], depois: [Blob|url] } → Blob PDF */
 async function gerarPdfOS(r, fotos) {
   await carregarLibsPdf();

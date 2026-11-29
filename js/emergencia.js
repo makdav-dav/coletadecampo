@@ -316,12 +316,61 @@ function renderOSDetalhe() {
       <button class="btn" id="os-btn-baixar" onclick="baixarPdfOS()" disabled>⬇️ Baixar PDF</button>
       <button class="btn" onclick="window.open(montarLinkWhatsAppOS(osAtual()),'_blank')">💬 Só mensagem</button>
     </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn" id="os-btn-docs" onclick="abrirOSGoogleDocs(false)">📝 ${r.doc_url ? 'Abrir no Google Docs' : 'Gerar no Google Docs'}</button>
+      ${r.doc_url ? '<button class="btn" onclick="abrirOSGoogleDocs(true)" title="Cria um Doc novo a partir do modelo, com os dados atuais da OS">↻ Refazer do modelo</button>' : ''}
+    </div>
     <div class="btn-row">
       ${r.status !== 'concluida' ? `<button class="btn btn-primary" onclick="abrirBaixaOS()">✔️ Dar baixa</button>` : ''}
       <button class="btn" onclick="abrirOS()">Voltar à lista</button>
     </div>
     <button class="btn btn-danger-ghost" style="margin-top:16px" onclick="excluirOS()">🗑️ Excluir OS</button>`;
   prepararPdfOS(r);
+}
+
+/* ── Google Docs: cópia do Doc modelo preenchida com a OS (editável) ──
+   O modelo e o Web App ficam no Google (apps_script_os_emergencial.gs);
+   URL e segredo do Web App vêm da os_config (OSE_WEBAPP_URL / _TOKEN). */
+async function abrirOSGoogleDocs(refazer) {
+  const r = osAtual();
+  if (!r) return;
+  if (r.doc_url && !refazer) { window.open(r.doc_url, '_blank', 'noopener'); return; }
+  if (!sessionValida() || !navigator.onLine) return showToast('Precisa de internet e estar conectado para gerar o Doc.', 'error');
+  if (refazer && !confirm('Criar um Doc novo a partir do modelo? O Doc anterior continua no Drive, mas o botão passa a abrir o novo.')) return;
+  // abre a aba já no toque (o celular bloqueia abrir depois de esperar a rede)
+  const aba = window.open('', '_blank');
+  if (aba) aba.document.write('<p style="font:16px sans-serif;padding:24px">Gerando o documento no Google Docs…</p>');
+  const btn = document.getElementById('os-btn-docs');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Gerando no Google Docs…'; }
+  try {
+    const cfg = Object.fromEntries(((await sbSelect('os_config', 'select=chave,valor&chave=in.(OSE_WEBAPP_URL,OSE_WEBAPP_TOKEN)')) || []).map(x => [x.chave, x.valor]));
+    const url = (cfg.OSE_WEBAPP_URL || '').trim();
+    if (!url) throw new Error('Falta configurar OSE_WEBAPP_URL na os_config (veja apps_script_os_emergencial.gs).');
+    const f = await fotosParaPdf(r);
+    const soLinks = a => (a || []).filter(x => typeof x === 'string' && /^https?:/.test(x));
+    const resp = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // text/plain: Apps Script não responde ao preflight
+      body: JSON.stringify({
+        action: 'gerarDoc', token: cfg.OSE_WEBAPP_TOKEN || '',
+        nome: 'OS Emergencial ' + (numOS(r) ? numOS(r).replace('/', '-') : r.id_os.slice(0, 8)) + ' — Campo Largo',
+        editor: userEmail || null,
+        campos: camposDocOS(r),
+        fotos: { antes: soLinks(f.antes), depois: soLinks(f.depois) }
+      })
+    });
+    const out = await resp.json();
+    if (!out.ok) throw new Error(out.erro || 'Falha no Apps Script');
+    if (aba) aba.location.href = out.url; else window.open(out.url, '_blank');
+    r.doc_url = out.url;
+    setCacheOS(cacheOS().map(x => x.id_os === r.id_os ? r : x));
+    await enqueue({ tipo: 'update', tabela: 'os_emergencial', filter: { id_os: 'eq.' + r.id_os }, patch: { doc_url: out.url } });
+    showToast('Doc criado. Edite e baixe o PDF em Arquivo → Fazer download.', 'success');
+    renderOSDetalhe();
+  } catch (e) {
+    if (aba) aba.close();
+    showToast('Google Docs: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = '📝 ' + (r.doc_url ? 'Abrir no Google Docs' : 'Gerar no Google Docs'); }
+  }
 }
 
 async function excluirOS() {

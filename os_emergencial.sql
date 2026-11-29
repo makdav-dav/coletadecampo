@@ -57,6 +57,16 @@ begin
   end if;
 end $$;
 
+-- Google Docs: link do Doc gerado a partir do modelo (apps_script_os_emergencial.gs)
+alter table public.os_emergencial add column if not exists doc_url text;
+
+-- Endereço e segredo do Web App que gera o Doc (preencha os valores depois de implantar).
+-- Fica na os_config (já lida por todos os autorizados; só editor/admin altera).
+insert into public.os_config (chave, valor, descricao) values
+  ('OSE_WEBAPP_URL',   '', 'OS Emergencial: URL /exec do Web App que gera o Google Doc'),
+  ('OSE_WEBAPP_TOKEN', '', 'OS Emergencial: o mesmo OSE_TOKEN das Propriedades do script')
+on conflict (chave) do nothing;
+
 -- RLS: mesmas regras dos outros módulos
 --   select: autorizado · insert: coletor+ ·
 --   update/delete: editor/admin OU coletor no próprio registro
